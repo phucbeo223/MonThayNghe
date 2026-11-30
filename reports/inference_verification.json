@@ -1,0 +1,19 @@
+{
+  "DT": {
+    "prediction": "mel",
+    "matches_saved_test_prediction": true
+  },
+  "kNN": {
+    "prediction": "mel",
+    "matches_saved_test_prediction": true
+  },
+  "SVM": {
+    "prediction": "mel",
+    "matches_saved_test_prediction": true
+  },
+  "ANN": {
+    "prediction": "mel",
+    "matches_saved_test_prediction": true
+  },
+  "automatic_selection": "ANN"
+}

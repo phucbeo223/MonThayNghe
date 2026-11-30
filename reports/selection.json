@@ -1,0 +1,5 @@
+{
+  "best_algorithm": "ANN",
+  "criterion": "validation Macro-F1",
+  "validation_macro_f1": 0.6965846069907354
+}

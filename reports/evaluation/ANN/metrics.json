@@ -1,0 +1,27 @@
+{
+  "config": {
+    "hidden_layer_sizes": [
+      128
+    ],
+    "alpha": 0.0001
+  },
+  "validation": {
+    "accuracy": 0.8099502487562189,
+    "balanced_accuracy": 0.6681744544010276,
+    "precision_macro": 0.736727640129126,
+    "recall_macro": 0.6681744544010276,
+    "macro_f1": 0.6965846069907354,
+    "weighted_f1": 0.8067525223770529
+  },
+  "fit_and_validation_seconds": 9.551901299999827,
+  "warnings": [],
+  "test": {
+    "accuracy": 0.8272727272727273,
+    "balanced_accuracy": 0.6752367363578127,
+    "precision_macro": 0.7335494571872496,
+    "recall_macro": 0.6752367363578127,
+    "macro_f1": 0.6966568127201119,
+    "weighted_f1": 0.8270430109056703
+  },
+  "classifier_ms_per_image": 0.008826060606353544
+}

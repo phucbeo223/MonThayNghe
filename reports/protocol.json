@@ -1,0 +1,76 @@
+{
+  "created_utc": "2026-11-30T06:19:56.151290+00:00",
+  "smoke": false,
+  "seed": 42,
+  "architecture": "vit_base_patch16_224",
+  "feature_version": "vit-cls-fp32-rgb-resize224-imagenet-v1",
+  "checkpoint_source": "D:\\SkinCancerViT\\results\\benchmark_70train_30frozen\\vit_base_patch16_224\\best_model.pth",
+  "checkpoint_sha256": "0cc2ed39f976246b90f98f3d9a5c22c0e80784b6a0e4dca057a96546ff4f538e",
+  "labels": [
+    "akiec",
+    "bcc",
+    "bkl",
+    "df",
+    "mel",
+    "nv",
+    "vasc"
+  ],
+  "feature_dimension": 768,
+  "feature_extractor": "Frozen ViT-B/16; CLS feature before the original classifier; FP32",
+  "split_source": "D:\\SkinCancerViT\\results\\ham10000\\data",
+  "source_split_sha256": {
+    "train": "2445b28b2002e6555b6ab23e5c778be48ff898b0328e2b6f055822a9e7c6741e",
+    "validation": "b31845e36bee1857f4a8ebce6faf69f601d59090cdef0031be6919e03cda9efc",
+    "test": "cda9d7f626eb098ad0ddb9ff8d948c6b98b77d265c2eb7c25af978b3276b0a62"
+  },
+  "split_counts": {
+    "train": 8020,
+    "validation": 1005,
+    "test": 990
+  },
+  "class_counts": {
+    "train": {
+      "nv": 5368,
+      "mel": 895,
+      "bkl": 881,
+      "bcc": 414,
+      "akiec": 265,
+      "vasc": 110,
+      "df": 87
+    },
+    "validation": {
+      "nv": 668,
+      "mel": 116,
+      "bkl": 108,
+      "bcc": 50,
+      "akiec": 34,
+      "vasc": 15,
+      "df": 14
+    },
+    "test": {
+      "nv": 669,
+      "bkl": 110,
+      "mel": 102,
+      "bcc": 50,
+      "akiec": 28,
+      "vasc": 17,
+      "df": 14
+    }
+  },
+  "selection": "Highest validation Macro-F1; ties keep the first candidate/algorithm. Test is never used for selection.",
+  "preprocessing": "Same 768 features; independent StandardScaler fit only on train for each pipeline; no resampling",
+  "search": "3 configurations per algorithm (1 in smoke); all classifiers fitted on train only",
+  "extractor_provenance": "Reuse of a previously trained HAM10000 ViT checkpoint; not a new independent or nested-CV estimate. Preserve its original lesion-separated holdouts.",
+  "limitations": "Existing internal test split, not an external clinical validation; no patient_id available.",
+  "versions": {
+    "torch": "2.7.1+cu118",
+    "torchvision": "0.22.1+cu118",
+    "timm": "1.0.20",
+    "scikit-learn": "1.7.0",
+    "numpy": "2.2.6",
+    "pandas": "2.3.1",
+    "gradio": "5.38.0"
+  },
+  "device": "cuda",
+  "hardware": "NVIDIA GeForce RTX 4050 Laptop GPU"
+}

@@ -1,0 +1,25 @@
+{
+  "config": {
+    "n_neighbors": 15,
+    "weights": "distance"
+  },
+  "validation": {
+    "accuracy": 0.8029850746268656,
+    "balanced_accuracy": 0.6411540598068672,
+    "precision_macro": 0.7423748723481207,
+    "recall_macro": 0.6411540598068672,
+    "macro_f1": 0.6734665666069102,
+    "weighted_f1": 0.792187984721187
+  },
+  "fit_and_validation_seconds": 0.3738335000002735,
+  "warnings": [],
+  "test": {
+    "accuracy": 0.8333333333333334,
+    "balanced_accuracy": 0.6346779364008138,
+    "precision_macro": 0.7674461438913467,
+    "recall_macro": 0.6346779364008138,
+    "macro_f1": 0.683847394361515,
+    "weighted_f1": 0.8277304681056816
+  },
+  "classifier_ms_per_image": 0.24818252525279844
+}

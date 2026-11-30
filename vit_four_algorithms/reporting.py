@@ -1,0 +1,62 @@
+"""Display/export existing evaluation results without retraining models."""
+
+import json
+from pathlib import Path
+
+import pandas as pd
+
+
+def classification_table(output: Path, algorithm: str) -> pd.DataFrame:
+    columns = ["Mã lớp", "Precision (%)", "Recall (%)", "F1 (%)", "Số ảnh"]
+    path = Path(output) / "evaluation" / algorithm / "classification_report.json"
+    if not path.is_file():
+        return pd.DataFrame(columns=columns)
+    report = json.loads(path.read_text(encoding="utf-8"))
+    rows = []
+    for label, values in report.items():
+        if not isinstance(values, dict):
+            continue
+        rows.append({
+            "Mã lớp": label,
+            "Precision (%)": round(values["precision"] * 100, 2),
+            "Recall (%)": round(values["recall"] * 100, 2),
+            "F1 (%)": round(values["f1-score"] * 100, 2),
+            "Số ảnh": int(values["support"]),
+        })
+    return pd.DataFrame(rows, columns=columns)
+
+
+def write_report(frame: pd.DataFrame, output: Path, winner: str) -> None:
+    output = Path(output)
+    lines = [
+        "# So sánh DT, kNN, SVM, ANN trên đặc trưng ViT", "",
+        f"Mô hình chọn theo validation Macro-F1: **{winner}**.", "",
+        "Precision, Recall và F1 macro là trung bình đều giữa bảy lớp; weighted-F1 tính theo số ảnh mỗi lớp. Các chỉ số test dưới đây dùng cùng tập kiểm thử.", "",
+        "| Thuật toán | Validation Macro-F1 | Test Accuracy | Test Precision macro | Test Recall macro | Test Macro-F1 | Test Weighted-F1 | Test Balanced Accuracy |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for row in frame.to_dict(orient="records"):
+        values = [row[column] for column in (
+            "validation_macro_f1", "test_accuracy", "test_precision_macro",
+            "test_recall_macro", "test_macro_f1", "test_weighted_f1", "test_balanced_accuracy",
+        )]
+        lines.append("| " + row["algorithm"] + " | " + " | ".join(f"{value:.2%}" for value in values) + " |")
+    lines += [
+        "", "Balanced Accuracy bằng Recall macro trong bài toán phân loại đa lớp này.", "",
+        "Điểm số test không dùng để chọn thuật toán. Thời gian dự đoán trong CSV chỉ tính bộ phân loại, chưa gồm ViT.", "",
+    ]
+    for algorithm in frame.algorithm:
+        details = classification_table(output, algorithm)
+        if details.empty:
+            continue
+        details.to_csv(output / "evaluation" / algorithm / "classification_report.csv", index=False)
+        lines += [
+            f"## Chi tiết từng lớp — {algorithm}", "",
+            "| Lớp | Precision | Recall | F1 | Số ảnh |",
+            "|---|---:|---:|---:|---:|",
+        ]
+        for label, precision, recall, f1, support in details.itertuples(index=False, name=None):
+            lines.append(f"| {label} | {precision:.2f}% | {recall:.2f}% | {f1:.2f}% | {support} |")
+        lines.append("")
+    lines.append("Đây là dữ liệu kiểm thử nội bộ đã có từ thí nghiệm trước; chưa phải xác nhận lâm sàng trên dữ liệu độc lập.")
+    (output / "REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

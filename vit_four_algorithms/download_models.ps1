@@ -1,0 +1,31 @@
+param(
+    [string]$ArchivePath = '',
+    [switch]$Force
+)
+$ErrorActionPreference = 'Stop'
+$expectedHash = '5e3140617718b2a81df4455d84a37d59943865e664f1f6ff9644a7f1ed28fe97'
+$releaseUrl = 'https://github.com/phucbeo223/MonThayNghe/releases/download/v1.0.0/vit-four-algorithms-trained.zip'
+$manifestPath = Join-Path $PSScriptRoot 'artifacts\full\manifest.json'
+if ((Test-Path -LiteralPath $manifestPath) -and -not $Force) {
+    Write-Host 'Models already exist. Use -Force to download and replace them.'
+    return
+}
+if (-not $ArchivePath) {
+    $downloadFolder = Join-Path $PSScriptRoot 'artifacts\downloads'
+    New-Item -ItemType Directory -Path $downloadFolder -Force | Out-Null
+    $ArchivePath = Join-Path $downloadFolder 'vit-four-algorithms-trained.zip'
+    $cached = (Test-Path -LiteralPath $ArchivePath) -and ((Get-FileHash -LiteralPath $ArchivePath -Algorithm SHA256).Hash.ToLowerInvariant() -eq $expectedHash)
+    if (-not $cached) {
+        Write-Host 'Downloading trained models from GitHub Release...'
+        Invoke-WebRequest -Uri $releaseUrl -OutFile $ArchivePath -UseBasicParsing
+    }
+}
+$actualHash = (Get-FileHash -LiteralPath $ArchivePath -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($actualHash -ne $expectedHash) {
+    throw 'Archive SHA-256 mismatch. Extraction cancelled.'
+}
+Expand-Archive -LiteralPath $ArchivePath -DestinationPath $PSScriptRoot -Force
+if (-not (Test-Path -LiteralPath $manifestPath)) {
+    throw 'The archive did not contain the expected model manifest.'
+}
+Write-Host 'Models installed and archive SHA-256 verified. Run .\web.ps1 to start the interface.'

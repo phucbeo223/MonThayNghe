@@ -1,0 +1,12 @@
+{
+  "meaning": "Điểm quyết định SVM (không phải xác suất)",
+  "labels": [
+    "akiec",
+    "bcc",
+    "bkl",
+    "df",
+    "mel",
+    "nv",
+    "vasc"
+  ]
+}

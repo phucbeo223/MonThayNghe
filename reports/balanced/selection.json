@@ -1,0 +1,5 @@
+{
+  "best_algorithm": "SVM",
+  "criterion": "validation Macro-F1",
+  "validation_macro_f1": 0.6824965408917149
+}

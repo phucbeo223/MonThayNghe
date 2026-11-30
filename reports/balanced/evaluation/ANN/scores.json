@@ -1,0 +1,12 @@
+{
+  "meaning": "Xác suất đầu ra của mô hình (chưa hiệu chỉnh)",
+  "labels": [
+    "akiec",
+    "bcc",
+    "bkl",
+    "df",
+    "mel",
+    "nv",
+    "vasc"
+  ]
+}

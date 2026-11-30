@@ -53,6 +53,12 @@ def write_report(frame: pd.DataFrame, output: Path, winner: str) -> None:
         "![Confusion matrices — chuẩn hóa theo hàng](confusion_matrices_normalized.png)", "",
         "| Thuật toán | Số lượng | Chuẩn hóa theo hàng | CSV |", "|---|---|---|---|",
     ]
+    protocol_path = output / "protocol.json"
+    if protocol_path.is_file():
+        distribution = json.loads(protocol_path.read_text(encoding="utf-8")).get("training_distribution", {})
+        if distribution:
+            description = "cân bằng" if distribution.get("balanced") else "gốc, chưa cân bằng"
+            lines.insert(4, f"Train {description}; {distribution['train_unique_source_images']} ảnh nguồn, {distribution['train_duplicate_samples']} mẫu lặp. ViT đóng băng hoàn toàn.\n")
     for algorithm in frame.algorithm:
         prefix = f"evaluation/{algorithm}"
         lines.append(f"| {algorithm} | [PNG]({prefix}/confusion_matrix.png) | [PNG]({prefix}/confusion_matrix_normalized.png) | [CSV]({prefix}/confusion_matrix.csv) |")

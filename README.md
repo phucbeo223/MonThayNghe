@@ -6,7 +6,44 @@
 
 ViT được dùng chung để trích xuất đặc trưng; bốn bộ phân loại được huấn luyện độc lập. Bộ chuẩn hóa chỉ fit trên train. Mỗi thuật toán thử ba cấu hình; chọn cấu hình và thuật toán bằng Macro-F1 validation, sau đó mới báo cáo test.
 
-## Kết quả đã chạy
+## Bộ cân bằng, đáp án và confusion matrix
+
+Đã chạy lại bốn thuật toán với **8.020 mẫu train cân bằng, 1.145–1.146 mẫu mỗi lớp**. ViT giữ nguyên và đóng băng hoàn toàn; validation/test vẫn là 1.005/990 ảnh.
+
+| Thuật toán | Validation Macro-F1 | Test Accuracy | Test Precision macro | Test Recall macro | Test Macro-F1 |
+|---|---:|---:|---:|---:|---:|
+| DT | 60,78% | 74,34% | 65,33% | 60,22% | 61,44% |
+| kNN | 66,09% | 77,37% | 69,29% | 71,31% | 68,99% |
+| **SVM** | **68,25%** | **78,59%** | **71,26%** | **66,11%** | **66,92%** |
+| ANN | 66,91% | 80,10% | 70,37% | 71,30% | 70,01% |
+
+Trong lượt cân bằng, **SVM được chọn bằng Macro-F1 validation**. ANN có điểm test cao nhất nhưng test không dùng để lựa chọn.
+
+- [Tải bộ ảnh cân bằng và mô hình đã huấn luyện — Release v1.1.0](https://github.com/phucbeo223/MonThayNghe/releases/tag/v1.1.0).
+- [Danh sách ảnh, nhãn và số lượng từng lớp](datasets/balanced/).
+- [Đáp án train/validation/test và bảng dự đoán đúng/sai của cả bốn thuật toán](answers/balanced/).
+- [Confusion matrix số lượng](reports/balanced/confusion_matrices.png) · [Confusion matrix chuẩn hóa %](reports/balanced/confusion_matrices_normalized.png).
+- [Báo cáo đầy đủ lượt cân bằng](reports/balanced/REPORT.md) · [So sánh trước/sau cân bằng](reports/balanced/ORIGINAL_VS_BALANCED.md).
+
+![Confusion matrix — train cân bằng](reports/balanced/confusion_matrices.png)
+
+Sau khi tạo `.venv` và cài `requirements.txt`, tải mô hình cân bằng và mở giao diện:
+
+```powershell
+.\vit_four_algorithms\download_models.ps1 -Balanced
+.\vit_four_algorithms\web.ps1 -Balanced
+```
+
+Tải bộ ảnh và khôi phục đúng 8.020 mẫu train để huấn luyện lại:
+
+```powershell
+.\vit_four_algorithms\download_balanced_data.ps1
+.\.venv\Scripts\python.exe .\vit_four_algorithms\train.py --balanced --output .\vit_four_algorithms\artifacts\balanced_rerun
+```
+
+Gói ảnh khoảng **1,61 GB** chỉ lưu 5.793 ảnh nguồn để tránh tải lặp. Script kiểm tra SHA-256 và tạo lại 4.222 bản sao train, cho tổng cộng 10.015 tệp đúng như thí nghiệm. Bản sao không tạo thêm ảnh độc lập; đây là giảm mẫu lớp nhiều và lặp mẫu lớp ít.
+
+## Kết quả train gốc (đối chiếu)
 
 Bộ chia HAM10000 theo `lesion_id`: **8.020 train / 1.005 validation / 990 test**.
 

@@ -1,0 +1,28 @@
+{
+  "DT": {
+    "prediction": "mel",
+    "test_images": 990,
+    "metrics_and_matrix_verified": true,
+    "saved_model_inference_verified": true
+  },
+  "kNN": {
+    "prediction": "mel",
+    "test_images": 990,
+    "metrics_and_matrix_verified": true,
+    "saved_model_inference_verified": true
+  },
+  "SVM": {
+    "prediction": "mel",
+    "test_images": 990,
+    "metrics_and_matrix_verified": true,
+    "saved_model_inference_verified": true
+  },
+  "ANN": {
+    "prediction": "mel",
+    "test_images": 990,
+    "metrics_and_matrix_verified": true,
+    "saved_model_inference_verified": true
+  },
+  "automatic_selection": "SVM",
+  "original_model_files_unchanged": true
+}

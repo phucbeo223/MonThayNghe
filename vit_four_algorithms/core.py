@@ -77,7 +77,15 @@ def load_splits(directory: Path) -> dict[str, pd.DataFrame]:
         if frame.empty or frame[list(required)].eq("").any().any():
             raise ValueError(f"{csv}: empty split or missing identifiers/labels/paths")
         if frame.image_id.duplicated().any():
-            raise ValueError(f"{csv}: duplicate image_id; use the original unbalanced splits")
+            raise ValueError(f"{csv}: duplicate sample image_id; copied images need unique sample IDs")
+        if "source_image_id" in frame:
+            if frame.source_image_id.eq("").any():
+                raise ValueError(f"{csv}: missing source_image_id")
+            if split != "train" and frame.source_image_id.duplicated().any():
+                raise ValueError(f"{csv}: resampling is allowed only in train")
+            groups = frame.groupby("source_image_id")[["dx", "lesion_id"]].nunique()
+            if (groups > 1).any().any():
+                raise ValueError(f"{csv}: copies of an image have conflicting labels or lesions")
         if set(frame.dx) != set(LABELS):
             raise ValueError(f"{csv}: expected all seven labels {LABELS}")
         paths = []
@@ -102,6 +110,13 @@ def validate_disjoint(frames: dict[str, pd.DataFrame]) -> None:
             for column in ("image_id", "lesion_id", "image_path"):
                 if set(frames[left][column]) & set(frames[right][column]):
                     raise ValueError(f"Leakage: {column} overlaps between {left} and {right}")
+            left_source = frames[left].get("source_image_id", frames[left].image_id)
+            right_source = frames[right].get("source_image_id", frames[right].image_id)
+            if set(left_source) & set(right_source):
+                raise ValueError(f"Leakage: source_image_id overlaps between {left} and {right}")
+            if "sha256" in frames[left] and "sha256" in frames[right]:
+                if set(frames[left].sha256) & set(frames[right].sha256):
+                    raise ValueError(f"Leakage: identical image hashes between {left} and {right}")
 
 
 def transform_image():

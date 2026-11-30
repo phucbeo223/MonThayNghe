@@ -25,6 +25,22 @@ class PipelineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "lesion_id"):
             validate_disjoint(frames)
 
+    def test_copied_source_cannot_cross_split_with_new_sample_id(self):
+        frames = {
+            "train": pd.DataFrame({"image_id": ["a__copy001"], "source_image_id": ["a"], "lesion_id": ["l1"], "image_path": ["a-copy.jpg"]}),
+            "test": pd.DataFrame({"image_id": ["a"], "lesion_id": ["l2"], "image_path": ["a.jpg"]}),
+        }
+        with self.assertRaisesRegex(ValueError, "source_image_id"):
+            validate_disjoint(frames)
+
+    def test_identical_file_hash_cannot_cross_split(self):
+        frames = {
+            "train": pd.DataFrame({"image_id": ["a"], "lesion_id": ["l1"], "image_path": ["a.jpg"], "sha256": ["same-content"]}),
+            "test": pd.DataFrame({"image_id": ["b"], "lesion_id": ["l2"], "image_path": ["b.jpg"], "sha256": ["same-content"]}),
+        }
+        with self.assertRaisesRegex(ValueError, "identical image hashes"):
+            validate_disjoint(frames)
+
     def test_cached_features_cannot_silently_swap_image_order(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "features.npz"

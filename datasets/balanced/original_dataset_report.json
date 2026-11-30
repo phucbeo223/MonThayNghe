@@ -1,0 +1,114 @@
+{
+  "status": "verified",
+  "created_at_utc": "2026-09-23T16:29:20.217615+00:00",
+  "seed": 42,
+  "source_split_directory": "D:\\SkinCancerViT\\results\\ham10000\\data",
+  "source_csv_sha256": {
+    "train": "2445b28b2002e6555b6ab23e5c778be48ff898b0328e2b6f055822a9e7c6741e",
+    "validation": "b31845e36bee1857f4a8ebce6faf69f601d59090cdef0031be6919e03cda9efc",
+    "test": "cda9d7f626eb098ad0ddb9ff8d948c6b98b77d265c2eb7c25af978b3276b0a62"
+  },
+  "policy": "Preserve original split counts; undersample/duplicate train only; held-out samples unchanged",
+  "source_split_assignment": "Existing lesion_id-separated seed42 split, approximately 80/10/10",
+  "counts": {
+    "train": 8020,
+    "validation": 1005,
+    "test": 990
+  },
+  "percentages": {
+    "train": 80.0798801797304,
+    "validation": 10.034947578632051,
+    "test": 9.885172241637544
+  },
+  "classes": [
+    {
+      "class": "akiec",
+      "original_train": 265,
+      "balanced_train": 1146,
+      "unique_train_images": 265,
+      "duplicate_train_files": 881,
+      "excluded_original_train": 0,
+      "validation": 34,
+      "test": 28
+    },
+    {
+      "class": "bcc",
+      "original_train": 414,
+      "balanced_train": 1146,
+      "unique_train_images": 414,
+      "duplicate_train_files": 732,
+      "excluded_original_train": 0,
+      "validation": 50,
+      "test": 50
+    },
+    {
+      "class": "bkl",
+      "original_train": 881,
+      "balanced_train": 1146,
+      "unique_train_images": 881,
+      "duplicate_train_files": 265,
+      "excluded_original_train": 0,
+      "validation": 108,
+      "test": 110
+    },
+    {
+      "class": "df",
+      "original_train": 87,
+      "balanced_train": 1145,
+      "unique_train_images": 87,
+      "duplicate_train_files": 1058,
+      "excluded_original_train": 0,
+      "validation": 14,
+      "test": 14
+    },
+    {
+      "class": "mel",
+      "original_train": 895,
+      "balanced_train": 1146,
+      "unique_train_images": 895,
+      "duplicate_train_files": 251,
+      "excluded_original_train": 0,
+      "validation": 116,
+      "test": 102
+    },
+    {
+      "class": "nv",
+      "original_train": 5368,
+      "balanced_train": 1146,
+      "unique_train_images": 1146,
+      "duplicate_train_files": 0,
+      "excluded_original_train": 4222,
+      "validation": 668,
+      "test": 669
+    },
+    {
+      "class": "vasc",
+      "original_train": 110,
+      "balanced_train": 1145,
+      "unique_train_images": 110,
+      "duplicate_train_files": 1035,
+      "excluded_original_train": 0,
+      "validation": 15,
+      "test": 17
+    }
+  ],
+  "unique_source_images": 5793,
+  "duplicate_train_files": 4222,
+  "excluded_original_train": 4222,
+  "bytes": 2768528288,
+  "checks": {
+    "source_lesion_splits_disjoint": true,
+    "source_image_ids_disjoint": true,
+    "image_hashes_disjoint_across_output_splits": true,
+    "all_unique_sources_decoded": true,
+    "all_output_image_hashes_match_source": true,
+    "validation_and_test_records_preserved": true,
+    "source_split_csvs_unchanged": true
+  },
+  "limitations": [
+    "Exact duplicates increase sampling frequency, not independent image diversity.",
+    "Image hashes detect identical files, not all near-duplicate images.",
+    "No patient identifiers are available to verify patient independence.",
+    "Do not randomly re-split the combined metadata; use the provided split manifests."
+  ]
+}

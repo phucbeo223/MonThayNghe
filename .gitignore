@@ -4,3 +4,5 @@ __pycache__/
 .gradio/
 *.log
 vit-four-algorithms-trained.zip
+*.zip
+data/

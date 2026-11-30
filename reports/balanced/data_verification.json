@@ -1,0 +1,54 @@
+{
+  "checkpoint_sha256": "0cc2ed39f976246b90f98f3d9a5c22c0e80784b6a0e4dca057a96546ff4f538e",
+  "feature_version": "vit-cls-fp32-rgb-resize224-imagenet-v1",
+  "splits": {
+    "train": {
+      "samples": 8020,
+      "unique_source_images": 3798,
+      "class_counts": {
+        "akiec": 1146,
+        "bcc": 1146,
+        "bkl": 1146,
+        "df": 1145,
+        "mel": 1146,
+        "nv": 1146,
+        "vasc": 1145
+      },
+      "all_copy_bytes_match_originals": true,
+      "held_out_membership_preserved": false,
+      "cache": "D:\\SkinCancerViT\\vit_four_algorithms\\artifacts\\cache\\199d6fb8a51503e176041b549d3a1ce79478681d7e6391ff5fe629e695d79252.npz"
+    },
+    "validation": {
+      "samples": 1005,
+      "unique_source_images": 1005,
+      "class_counts": {
+        "akiec": 34,
+        "bcc": 50,
+        "bkl": 108,
+        "df": 14,
+        "mel": 116,
+        "nv": 668,
+        "vasc": 15
+      },
+      "all_copy_bytes_match_originals": true,
+      "held_out_membership_preserved": true,
+      "cache": "D:\\SkinCancerViT\\vit_four_algorithms\\artifacts\\cache\\0bb7a43acc87b1eade7d0e82e5a327d0cbb1ee276f002a77e0b2f06c0c56d03d.npz"
+    },
+    "test": {
+      "samples": 990,
+      "unique_source_images": 990,
+      "class_counts": {
+        "akiec": 28,
+        "bcc": 50,
+        "bkl": 110,
+        "df": 14,
+        "mel": 102,
+        "nv": 669,
+        "vasc": 17
+      },
+      "all_copy_bytes_match_originals": true,
+      "held_out_membership_preserved": true,
+      "cache": "D:\\SkinCancerViT\\vit_four_algorithms\\artifacts\\cache\\49cccee6f009bdcef47bf98966c64b4215f32277dce1b8f4d530469d4244d8c1.npz"
+    }
+  }
+}

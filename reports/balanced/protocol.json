@@ -1,0 +1,83 @@
+{
+  "created_utc": "2026-11-30T07:54:56.591647+00:00",
+  "smoke": false,
+  "seed": 42,
+  "architecture": "vit_base_patch16_224",
+  "feature_version": "vit-cls-fp32-rgb-resize224-imagenet-v1",
+  "checkpoint_source": "D:\\SkinCancerViT\\results\\benchmark_70train_30frozen\\vit_base_patch16_224\\best_model.pth",
+  "checkpoint_sha256": "0cc2ed39f976246b90f98f3d9a5c22c0e80784b6a0e4dca057a96546ff4f538e",
+  "labels": [
+    "akiec",
+    "bcc",
+    "bkl",
+    "df",
+    "mel",
+    "nv",
+    "vasc"
+  ],
+  "feature_dimension": 768,
+  "feature_extractor": "Frozen ViT-B/16; CLS feature before the original classifier; FP32",
+  "split_source": "D:\\SkinCancerViT\\data\\2\\splits",
+  "source_split_sha256": {
+    "train": "b80f30d8321e735476fbebfea2c25b9c02efed6cb40e0333c34a5ecdb84c22fd",
+    "validation": "430dc3cae914b5685fae59f262a81a737ff09425ec4d7efc25f86845144574dd",
+    "test": "fd36ce7bfad60ee0f6a7e0ba4c88efc0c2e7f298cec19d2dfa5da249f7a6077e"
+  },
+  "split_counts": {
+    "train": 8020,
+    "validation": 1005,
+    "test": 990
+  },
+  "class_counts": {
+    "train": {
+      "akiec": 1146,
+      "bcc": 1146,
+      "bkl": 1146,
+      "mel": 1146,
+      "nv": 1146,
+      "df": 1145,
+      "vasc": 1145
+    },
+    "validation": {
+      "nv": 668,
+      "mel": 116,
+      "bkl": 108,
+      "bcc": 50,
+      "akiec": 34,
+      "vasc": 15,
+      "df": 14
+    },
+    "test": {
+      "nv": 669,
+      "bkl": 110,
+      "mel": 102,
+      "bcc": 50,
+      "akiec": 28,
+      "vasc": 17,
+      "df": 14
+    }
+  },
+  "training_distribution": {
+    "balanced": true,
+    "method": "Prebalanced input manifest: majority undersampling and exact-copy oversampling",
+    "train_unique_source_images": 3798,
+    "train_duplicate_samples": 4222,
+    "additional_resampling_in_classifier_training": false
+  },
+  "selection": "Highest validation Macro-F1; ties keep the first candidate/algorithm. Test is never used for selection.",
+  "preprocessing": "Same 768 features; independent StandardScaler fit only on supplied train for each pipeline; no additional resampling",
+  "search": "3 configurations per algorithm (1 in smoke); all classifiers fitted on train only",
+  "extractor_provenance": "Reuse of a previously trained HAM10000 ViT checkpoint; not a new independent or nested-CV estimate. Preserve its original lesion-separated holdouts.",
+  "limitations": "Existing internal test split, not an external clinical validation; no patient_id available.",
+  "versions": {
+    "torch": "2.7.1+cu118",
+    "torchvision": "0.22.1+cu118",
+    "timm": "1.0.20",
+    "scikit-learn": "1.7.0",
+    "numpy": "2.2.6",
+    "pandas": "2.3.1",
+    "gradio": "5.38.0"
+  },
+  "device": "cuda",
+  "hardware": "NVIDIA GeForce RTX 4050 Laptop GPU"
+}

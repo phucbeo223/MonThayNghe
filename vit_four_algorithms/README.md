@@ -55,6 +55,38 @@ Launcher tự dùng `..\.venv\Scripts\python.exe`. Nếu dùng môi trường m�
 .\web.ps1 -Port 7863 -Device cpu
 ```
 
+## Thử bộ train đã cân bằng
+
+Trên máy đã có bộ `data/2/splits`, dùng:
+
+```powershell
+.\train.ps1 -Balanced
+.\web.ps1 -Balanced
+```
+
+Tải mô hình cân bằng đã huấn luyện từ Release v1.1.0 để dự đoán mà không cần bộ ảnh:
+
+```powershell
+.\download_models.ps1 -Balanced
+.\web.ps1 -Balanced
+```
+
+Tải ảnh dữ liệu cân bằng và khôi phục các bản sao train:
+
+```powershell
+.\download_balanced_data.ps1
+```
+
+Gói dữ liệu khoảng 1,61 GB chỉ chứa ảnh nguồn; `restore_balanced_data.py` tạo lại các bản sao từ manifest, kiểm tra SHA-256 của toàn bộ ảnh và kiểm tra bộ chia. Sau khi tải mô hình có sẵn, muốn huấn luyện thêm một lượt mới hãy dùng `python train.py --balanced --output artifacts/balanced_rerun` để lưu riêng.
+
+Nhãn đáp án, dự đoán từng thuật toán và cờ đúng/sai nằm trong `answers/balanced/` ở repository. Báo cáo và ảnh confusion matrix nằm trong `reports/balanced/`.
+
+Sau khi chạy xong, xuất bảng đối chiếu với lượt train gốc bằng `python compare_training_runs.py`. Báo cáo nằm ở `artifacts/balanced/ORIGINAL_VS_BALANCED.md`.
+
+Kết quả riêng nằm tại `artifacts/balanced/`; kết quả train gốc tại `artifacts/full/` được giữ lại. Bộ `data/2` có 8.020 mẫu train, mỗi lớp 1.145–1.146 mẫu; gồm 3.798 ảnh nguồn và 4.222 bản sao. Đây là giảm mẫu lớp nhiều và lặp ảnh lớp ít, không phải SMOTE hay ảnh tăng cường mới. Validation/test vẫn là 1.005/990 ảnh của bộ chia ban đầu.
+
+Nếu đã có cache từ lần chạy gốc, có thể chạy `python prepare_balanced_cache.py` trước để kiểm tra SHA-256 của từng ảnh sao chép và ánh xạ đúng đặc trưng ViT đã lưu. Chỉ tái sử dụng khi nội dung ảnh, checkpoint, nhãn và tập dữ liệu gốc khớp. ViT tiếp tục đóng băng hoàn toàn; bốn bộ phân loại được huấn luyện lại từ đầu với cùng ba cấu hình mỗi thuật toán.
+
 ## Phương pháp
 
 1. Kế thừa checkpoint `results/benchmark_70train_30frozen/vit_base_patch16_224/best_model.pth` của dự án gốc. Sao chép snapshot theo SHA-256 vào `assets/`, không sửa checkpoint gốc, không tải trọng số từ Internet.

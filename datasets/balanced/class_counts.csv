@@ -1,0 +1,8 @@
+class,original_train,balanced_train,unique_train_images,duplicate_train_files,excluded_original_train,validation,test
+akiec,265,1146,265,881,0,34,28
+bcc,414,1146,414,732,0,50,50
+bkl,881,1146,881,265,0,108,110
+df,87,1145,87,1058,0,14,14
+mel,895,1146,895,251,0,116,102
+nv,5368,1146,1146,0,4222,668,669
+vasc,110,1145,110,1035,0,15,17

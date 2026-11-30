@@ -76,6 +76,9 @@ def execute(args, output):
         shutil.copy2(args.checkpoint, temporary)
         temporary.replace(snapshot)
     frames = load_splits(args.splits.resolve())
+    supplied_counts = frames["train"].dx.value_counts()
+    if args.balanced and supplied_counts.max() - supplied_counts.min() > 1:
+        raise ValueError("--balanced requires train class counts to differ by at most one")
     if args.smoke:
         frames = {
             split: frame.groupby("dx", group_keys=False).sample(
@@ -83,6 +86,15 @@ def execute(args, output):
             ).reset_index(drop=True)
             for split, frame in frames.items()
         }
+    train_counts = frames["train"].dx.value_counts()
+    source_ids = frames["train"].get("source_image_id", frames["train"].image_id)
+    distribution = {
+        "balanced": bool(train_counts.max() - train_counts.min() <= 1),
+        "method": "Prebalanced input manifest: majority undersampling and exact-copy oversampling" if source_ids.duplicated().any() else "Original supplied manifest; no resampling",
+        "train_unique_source_images": int(source_ids.nunique()),
+        "train_duplicate_samples": int(source_ids.duplicated().sum()),
+        "additional_resampling_in_classifier_training": False,
+    }
     for split, frame in frames.items():
         (output / "splits").mkdir(exist_ok=True)
         frame.to_csv(output / "splits" / f"{split}.csv", index=False)
@@ -98,8 +110,9 @@ def execute(args, output):
         "source_split_sha256": {split: sha256_file(args.splits / f"{split}.csv") for split in frames},
         "split_counts": {split: len(frame) for split, frame in frames.items()},
         "class_counts": {split: frame.dx.value_counts().to_dict() for split, frame in frames.items()},
+        "training_distribution": distribution,
         "selection": "Highest validation Macro-F1; ties keep the first candidate/algorithm. Test is never used for selection.",
-        "preprocessing": "Same 768 features; independent StandardScaler fit only on train for each pipeline; no resampling",
+        "preprocessing": "Same 768 features; independent StandardScaler fit only on supplied train for each pipeline; no additional resampling",
         "search": "3 configurations per algorithm (1 in smoke); all classifiers fitted on train only",
         "extractor_provenance": "Reuse of a previously trained HAM10000 ViT checkpoint; not a new independent or nested-CV estimate. Preserve its original lesion-separated holdouts.",
         "limitations": "Existing internal test split, not an external clinical validation; no patient_id available.",
@@ -217,7 +230,7 @@ def execute(args, output):
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", type=Path, default=DEFAULT_CHECKPOINT)
-    parser.add_argument("--splits", type=Path, default=DEFAULT_SPLITS)
+    parser.add_argument("--splits", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--device", choices=["auto", "cuda", "cpu"], default="auto")
     parser.add_argument("--batch-size", type=int, default=16)
@@ -225,11 +238,14 @@ def parse_args():
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--smoke", action="store_true", help="Small integration check, never deploys to the full UI")
+    parser.add_argument("--balanced", action="store_true", help="Use prebalanced data/2 train; preserve original held-out sets; save a separate run")
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
     if args.batch_size < 1 or args.workers < 0 or args.threads < 1:
         parser.error("batch-size/threads must be positive; workers must be nonnegative")
-    args.output = args.output or (PROJECT / "artifacts/smoke" if args.smoke else DEFAULT_OUTPUT)
+    args.splits = args.splits or (PROJECT.parent / "data/2/splits" if args.balanced else DEFAULT_SPLITS)
+    default_name = "balanced_smoke" if args.smoke else "balanced"
+    args.output = args.output or (PROJECT / "artifacts" / default_name if args.balanced else PROJECT / "artifacts/smoke" if args.smoke else DEFAULT_OUTPUT)
     return args
 
 

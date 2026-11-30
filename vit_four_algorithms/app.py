@@ -63,6 +63,14 @@ def create_app(output=DEFAULT_OUTPUT, device="auto"):
         f"**Đã sẵn sàng.** Mô hình được chọn theo validation Macro-F1: **{winner}**."
         if ready else "**Chưa có kết quả huấn luyện đầy đủ.** Chạy `train.ps1` trong thư mục dự án, sau đó mở lại giao diện."
     )
+    protocol_path = output / "protocol.json"
+    if ready and protocol_path.is_file():
+        protocol = json.loads(protocol_path.read_text(encoding="utf-8"))
+        counts = protocol.get("class_counts", {}).get("train", {})
+        if counts:
+            is_balanced = max(counts.values()) - min(counts.values()) <= 1
+            distribution = "cân bằng" if is_balanced else "gốc, chưa cân bằng"
+            status += f"\n\n**Dữ liệu train:** {distribution}, {sum(counts.values()):,} mẫu; từ {min(counts.values()):,} đến {max(counts.values()):,} mẫu/lớp."
 
     def predict(image, selection):
         nonlocal predictor

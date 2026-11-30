@@ -15,6 +15,21 @@ Balanced Accuracy bằng Recall macro trong bài toán phân loại đa lớp n�
 
 Điểm số test không dùng để chọn thuật toán. Thời gian dự đoán trong CSV chỉ tính bộ phân loại, chưa gồm ViT.
 
+## Ma trận nhầm lẫn
+
+Hàng là nhãn thật, cột là nhãn dự đoán. Bản chuẩn hóa theo hàng có đường chéo là Recall từng lớp.
+
+![Confusion matrices — số lượng](confusion_matrices.png)
+
+![Confusion matrices — chuẩn hóa theo hàng](confusion_matrices_normalized.png)
+
+| Thuật toán | Số lượng | Chuẩn hóa theo hàng | CSV |
+|---|---|---|---|
+| DT | [PNG](evaluation/DT/confusion_matrix.png) | [PNG](evaluation/DT/confusion_matrix_normalized.png) | [CSV](evaluation/DT/confusion_matrix.csv) |
+| kNN | [PNG](evaluation/kNN/confusion_matrix.png) | [PNG](evaluation/kNN/confusion_matrix_normalized.png) | [CSV](evaluation/kNN/confusion_matrix.csv) |
+| SVM | [PNG](evaluation/SVM/confusion_matrix.png) | [PNG](evaluation/SVM/confusion_matrix_normalized.png) | [CSV](evaluation/SVM/confusion_matrix.csv) |
+| ANN | [PNG](evaluation/ANN/confusion_matrix.png) | [PNG](evaluation/ANN/confusion_matrix_normalized.png) | [CSV](evaluation/ANN/confusion_matrix.csv) |
+
 ## Chi tiết từng lớp — DT
 
 | Lớp | Precision | Recall | F1 | Số ảnh |

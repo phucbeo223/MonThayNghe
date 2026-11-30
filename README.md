@@ -21,6 +21,27 @@ Bộ chia HAM10000 theo `lesion_id`: **8.020 train / 1.005 validation / 990 test
 
 ![So sánh Macro-F1](reports/comparison.png)
 
+## Ma trận nhầm lẫn
+
+**Hàng là nhãn thật, cột là nhãn dự đoán.** Bản số lượng biểu diễn số ảnh; bản chuẩn hóa theo hàng biểu diễn tỷ lệ %, với đường chéo là Recall từng lớp. Tất cả dùng cùng 990 ảnh test.
+
+![Ma trận nhầm lẫn của bốn thuật toán](reports/confusion_matrices.png)
+
+[Xem bảng tổng hợp chuẩn hóa theo hàng](reports/confusion_matrices_normalized.png).
+
+| Thuật toán | Ảnh số lượng | Ảnh chuẩn hóa | Dữ liệu CSV |
+|---|---|---|---|
+| DT | [PNG](reports/evaluation/DT/confusion_matrix.png) | [PNG](reports/evaluation/DT/confusion_matrix_normalized.png) | [CSV](reports/evaluation/DT/confusion_matrix.csv) |
+| kNN | [PNG](reports/evaluation/kNN/confusion_matrix.png) | [PNG](reports/evaluation/kNN/confusion_matrix_normalized.png) | [CSV](reports/evaluation/kNN/confusion_matrix.csv) |
+| SVM | [PNG](reports/evaluation/SVM/confusion_matrix.png) | [PNG](reports/evaluation/SVM/confusion_matrix_normalized.png) | [CSV](reports/evaluation/SVM/confusion_matrix.csv) |
+| ANN | [PNG](reports/evaluation/ANN/confusion_matrix.png) | [PNG](reports/evaluation/ANN/confusion_matrix_normalized.png) | [CSV](reports/evaluation/ANN/confusion_matrix.csv) |
+
+Xuất lại ảnh từ CSV đã lưu, không cần huấn luyện lại:
+
+```powershell
+.\.venv\Scripts\python.exe .\vit_four_algorithms\export_confusion_matrices.py --output .\reports
+```
+
 ## Chạy giao diện trên Windows
 
 Cần Python 3.10 trở lên. Từ thư mục gốc repository:

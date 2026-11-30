@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from export_confusion_matrices import export_confusion_matrices
+
 
 def classification_table(output: Path, algorithm: str) -> pd.DataFrame:
     columns = ["Mã lớp", "Precision (%)", "Recall (%)", "F1 (%)", "Số ảnh"]
@@ -28,6 +30,7 @@ def classification_table(output: Path, algorithm: str) -> pd.DataFrame:
 
 def write_report(frame: pd.DataFrame, output: Path, winner: str) -> None:
     output = Path(output)
+    export_confusion_matrices(output, frame.algorithm.tolist())
     lines = [
         "# So sánh DT, kNN, SVM, ANN trên đặc trưng ViT", "",
         f"Mô hình chọn theo validation Macro-F1: **{winner}**.", "",
@@ -44,7 +47,16 @@ def write_report(frame: pd.DataFrame, output: Path, winner: str) -> None:
     lines += [
         "", "Balanced Accuracy bằng Recall macro trong bài toán phân loại đa lớp này.", "",
         "Điểm số test không dùng để chọn thuật toán. Thời gian dự đoán trong CSV chỉ tính bộ phân loại, chưa gồm ViT.", "",
+        "## Ma trận nhầm lẫn", "",
+        "Hàng là nhãn thật, cột là nhãn dự đoán. Bản chuẩn hóa theo hàng có đường chéo là Recall từng lớp.", "",
+        "![Confusion matrices — số lượng](confusion_matrices.png)", "",
+        "![Confusion matrices — chuẩn hóa theo hàng](confusion_matrices_normalized.png)", "",
+        "| Thuật toán | Số lượng | Chuẩn hóa theo hàng | CSV |", "|---|---|---|---|",
     ]
+    for algorithm in frame.algorithm:
+        prefix = f"evaluation/{algorithm}"
+        lines.append(f"| {algorithm} | [PNG]({prefix}/confusion_matrix.png) | [PNG]({prefix}/confusion_matrix_normalized.png) | [CSV]({prefix}/confusion_matrix.csv) |")
+    lines.append("")
     for algorithm in frame.algorithm:
         details = classification_table(output, algorithm)
         if details.empty:

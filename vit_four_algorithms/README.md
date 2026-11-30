@@ -35,6 +35,13 @@ Truy cập **http://127.0.0.1:7862**. Chọn ảnh, để chế độ tự độ
 
 Bảng so sánh hiển thị Accuracy, Precision macro, Recall macro, Macro-F1, Weighted-F1 và Balanced Accuracy trên test, cùng Macro-F1 validation dùng để chọn mô hình. Chọn thuật toán để xem thêm Precision/Recall/F1 và số ảnh của từng lớp. Macro là trung bình đều giữa bảy lớp; weighted tính theo số ảnh mỗi lớp. Balanced Accuracy bằng Recall macro trong bài toán đa lớp này. Báo cáo Markdown có đầy đủ các chỉ số; mỗi mô hình có thêm `evaluation/<thuật toán>/classification_report.csv`.
 
+Ma trận nhầm lẫn được xuất thành PNG số lượng và PNG chuẩn hóa theo hàng cho từng thuật toán, cùng hai ảnh tổng hợp bốn mô hình. Hàng là nhãn thật, cột là nhãn dự đoán; đường chéo bản chuẩn hóa là Recall từng lớp. Các ảnh tự sinh khi huấn luyện và có sẵn trong `reports/` trên GitHub. Có thể xuất lại từ CSV, không cần chạy lại mô hình:
+
+```powershell
+# Từ thư mục gốc repository đã clone:
+.\.venv\Scripts\python.exe .\vit_four_algorithms\export_confusion_matrices.py --output .\reports
+```
+
 Launcher tự dùng `..\.venv\Scripts\python.exe`. Nếu dùng môi trường mới, cài `requirements.txt` và PyTorch tương thích GPU. Tham số đường dẫn, seed, workers và thiết bị có trong `python train.py --help`.
 
 ```powershell

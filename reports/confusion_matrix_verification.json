@@ -1,0 +1,22 @@
+{
+  "DT": {
+    "test_images": 990,
+    "matches_saved_predictions": true,
+    "normalized_diagonal_matches_recall": true
+  },
+  "kNN": {
+    "test_images": 990,
+    "matches_saved_predictions": true,
+    "normalized_diagonal_matches_recall": true
+  },
+  "SVM": {
+    "test_images": 990,
+    "matches_saved_predictions": true,
+    "normalized_diagonal_matches_recall": true
+  },
+  "ANN": {
+    "test_images": 990,
+    "matches_saved_predictions": true,
+    "normalized_diagonal_matches_recall": true
+  }
+}

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from export_confusion_matrices import export_confusion_matrices
+from .confusion import export_confusion_matrices
 
 
 def classification_table(output: Path, algorithm: str) -> pd.DataFrame:

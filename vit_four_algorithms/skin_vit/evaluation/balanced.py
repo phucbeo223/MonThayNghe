@@ -6,16 +6,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import joblib
-import numpy as np
 import pandas as pd
-import torch
 from sklearn.metrics import classification_report, confusion_matrix
 from threadpoolctl import threadpool_limits
 
-from core import (
-    ALGORITHMS, LABELS, PROJECT, extract_features, load_extractor,
-    load_splits, metrics, sha256_file, write_json,
-)
+from ..config import ALGORITHMS, LABELS, PROJECT
+from ..data.features import extract_features
+from ..data.splits import load_splits
+from ..files import sha256_file, write_json
+from ..models.vit import load_extractor
+from .metrics import metrics
 
 
 def evaluate(destination):
@@ -101,7 +101,7 @@ def evaluate(destination):
     print(f"Saved: {destination}", flush=True)
 
 
-if __name__ == "__main__":
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     evaluate(parser.parse_args().output)

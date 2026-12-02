@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from restore_balanced_data import restore, sha256
+from skin_vit.data.restore import restore, sha256
 
 
 class BalancedRestoreTests(unittest.TestCase):

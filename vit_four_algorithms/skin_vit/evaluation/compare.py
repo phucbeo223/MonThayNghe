@@ -4,6 +4,8 @@ import argparse
 import json
 from pathlib import Path
 
+from ..config import PROJECT
+
 import matplotlib
 import numpy as np
 import pandas as pd
@@ -72,9 +74,9 @@ def compare(original, balanced):
     print(data[["algorithm", "original_test_macro_f1", "balanced_test_macro_f1", "delta_test_macro_f1_percentage_points"]].to_string(index=False))
 
 
-if __name__ == "__main__":
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    base = Path(__file__).resolve().parent / "artifacts"
+    base = PROJECT / "artifacts"
     parser.add_argument("--original", type=Path, default=base / "full")
     parser.add_argument("--balanced", type=Path, default=base / "balanced")
     args = parser.parse_args()

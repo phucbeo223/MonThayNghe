@@ -3,6 +3,8 @@
 import argparse
 from pathlib import Path
 
+from ..config import PROJECT
+
 import matplotlib
 import numpy as np
 import pandas as pd
@@ -89,9 +91,9 @@ def export_confusion_matrices(output, algorithms=("DT", "kNN", "SVM", "ANN")):
             plt.close(figure)
 
 
-if __name__ == "__main__":
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path(__file__).resolve().parent / "artifacts/full")
+    parser.add_argument("--output", type=Path, default=PROJECT / "artifacts/full")
     args = parser.parse_args()
     export_confusion_matrices(args.output)
     print(f"Exported count and normalized confusion matrices to {args.output.resolve()}")

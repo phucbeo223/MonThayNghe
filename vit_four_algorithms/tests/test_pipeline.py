@@ -10,10 +10,12 @@ import pandas as pd
 from sklearn.datasets import make_classification
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from core import (
-    ALGORITHMS, LABELS, Predictor, candidates, extract_features,
-    model_scores, validate_disjoint,
-)
+from skin_vit.config import ALGORITHMS, LABELS
+from skin_vit.data.features import extract_features
+from skin_vit.data.splits import validate_disjoint
+from skin_vit.models.classifiers import candidates
+from skin_vit.models.predictor import Predictor
+from skin_vit.models.scores import model_scores
 
 
 class PipelineTests(unittest.TestCase):

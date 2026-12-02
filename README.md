@@ -30,15 +30,15 @@ Trong lượt cân bằng, **SVM được chọn bằng Macro-F1 validation**. A
 Sau khi tạo `.venv` và cài `requirements.txt`, tải mô hình cân bằng và mở giao diện:
 
 ```powershell
-.\vit_four_algorithms\download_models.ps1 -Balanced
-.\vit_four_algorithms\web.ps1 -Balanced
+.\vit_four_algorithms\scripts\download_models.ps1 -Balanced
+.\vit_four_algorithms\scripts\web.ps1 -Balanced
 ```
 
 Tải bộ ảnh và khôi phục đúng 8.020 mẫu train để huấn luyện lại:
 
 ```powershell
-.\vit_four_algorithms\download_balanced_data.ps1
-.\.venv\Scripts\python.exe .\vit_four_algorithms\train.py --balanced --output .\vit_four_algorithms\artifacts\balanced_rerun
+.\vit_four_algorithms\scripts\download_balanced_data.ps1
+.\vit_four_algorithms\scripts\train.ps1 -Balanced -Output artifacts\balanced_rerun
 ```
 
 Gói ảnh khoảng **1,61 GB** chỉ lưu 5.793 ảnh nguồn để tránh tải lặp. Script kiểm tra SHA-256 và tạo lại 4.222 bản sao train, cho tổng cộng 10.015 tệp đúng như thí nghiệm. Bản sao không tạo thêm ảnh độc lập; đây là giảm mẫu lớp nhiều và lặp mẫu lớp ít.
@@ -76,7 +76,8 @@ Bộ chia HAM10000 theo `lesion_id`: **8.020 train / 1.005 validation / 990 test
 Xuất lại ảnh từ CSV đã lưu, không cần huấn luyện lại:
 
 ```powershell
-.\.venv\Scripts\python.exe .\vit_four_algorithms\export_confusion_matrices.py --output .\reports
+cd .\vit_four_algorithms
+..\.venv\Scripts\python.exe -m skin_vit confusion --output ..\reports
 ```
 
 ## Chạy giao diện trên Windows
@@ -86,11 +87,11 @@ Cần Python 3.10 trở lên. Từ thư mục gốc repository:
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r .\vit_four_algorithms\requirements.txt
-.\vit_four_algorithms\download_models.ps1
-.\vit_four_algorithms\web.ps1
+.\vit_four_algorithms\scripts\download_models.ps1
+.\vit_four_algorithms\scripts\web.ps1
 ```
 
-Mở **http://127.0.0.1:7862**. Giao diện có tải ảnh, chọn tự động hoặc từng thuật toán, xem điểm từng lớp, bảng so sánh, ma trận nhầm lẫn và Precision/Recall/F1 từng lớp. Mặc định tự chọn CUDA nếu có, nếu không dùng CPU; có thể chạy `web.ps1 -Device cpu`.
+Mở **http://127.0.0.1:7862**. Giao diện có tải ảnh, chọn tự động hoặc từng thuật toán, xem điểm từng lớp, bảng so sánh, ma trận nhầm lẫn và Precision/Recall/F1 từng lớp. Mặc định tự chọn CUDA nếu có, nếu không dùng CPU; có thể chạy `.\vit_four_algorithms\scripts\web.ps1 -Device cpu`.
 
 Mã nguồn và kết quả gọn nằm trong Git. Checkpoint ViT cùng bốn bộ phân loại nằm trong [Release v1.0.0](https://github.com/phucbeo223/MonThayNghe/releases/tag/v1.0.0), do checkpoint vượt giới hạn kích thước file GitHub. Script tải mô hình kiểm tra SHA-256 trước khi giải nén. Không cần bộ ảnh HAM10000 để chạy dự đoán với mô hình đã có.
 
@@ -99,7 +100,8 @@ Mã nguồn và kết quả gọn nằm trong Git. Checkpoint ViT cùng bốn b�
 Chuẩn bị thư mục chứa ba CSV `train.csv`, `validation.csv`, `test.csv`, mỗi CSV có `image_id`, `lesion_id`, `dx`, `image_path`. Đường dẫn ảnh phải tồn tại trên máy đang chạy. Các tập phải tách biệt theo tổn thương, bao gồm đủ bảy nhãn `akiec`, `bcc`, `bkl`, `df`, `mel`, `nv`, `vasc`.
 
 ```powershell
-.\.venv\Scripts\python.exe .\vit_four_algorithms\train.py --splits "D:\HAM10000\splits"
+cd .\vit_four_algorithms
+..\.venv\Scripts\python.exe -m skin_vit train --splits "D:\HAM10000\splits"
 ```
 
 Tải gói mô hình trước để dùng snapshot ViT mặc định, hoặc chỉ định `--checkpoint`. Dùng `--output` cho lần chạy mới; `--overwrite` chỉ khi chủ động ghi đè kết quả cũ. Dữ liệu ảnh, cache đặc trưng và môi trường Python không được đưa lên repository.

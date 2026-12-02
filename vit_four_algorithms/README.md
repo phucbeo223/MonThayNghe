@@ -11,8 +11,8 @@ Tại thư mục gốc của bản clone:
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r .\vit_four_algorithms\requirements.txt
-.\vit_four_algorithms\download_models.ps1
-.\vit_four_algorithms\web.ps1
+.\vit_four_algorithms\scripts\download_models.ps1
+.\vit_four_algorithms\scripts\web.ps1
 ```
 
 `download_models.ps1` tải gói mô hình đã huấn luyện từ GitHub Release và kiểm tra SHA-256 trước khi giải nén. Gói gồm snapshot ViT, bốn bộ phân loại và kết quả đầy đủ; không cần dữ liệu ảnh gốc để dự đoán. Kết quả gọn được lưu sẵn trong `reports/` của repository. Dữ liệu HAM10000 và cache đặc trưng không đưa lên Git.
@@ -25,10 +25,10 @@ Mở PowerShell tại `D:\SkinCancerViT\vit_four_algorithms`:
 
 ```powershell
 # Huấn luyện đủ bốn thuật toán, mỗi thuật toán thử ba cấu hình.
-.\train.ps1
+.\scripts\train.ps1
 
 # Sau khi huấn luyện xong, mở giao diện.
-.\web.ps1
+.\scripts\web.ps1
 ```
 
 Truy cập **http://127.0.0.1:7862**. Chọn ảnh, để chế độ tự động dùng mô hình tốt nhất hoặc chọn từng thuật toán để đối chiếu. Tab so sánh có kết quả thực, biểu đồ, ma trận nhầm lẫn và báo cáo tải về. Giao diện chỉ chạy trên máy, không tạo liên kết công khai.
@@ -38,21 +38,21 @@ Bảng so sánh hiển thị Accuracy, Precision macro, Recall macro, Macro-F1, 
 Ma trận nhầm lẫn được xuất thành PNG số lượng và PNG chuẩn hóa theo hàng cho từng thuật toán, cùng hai ảnh tổng hợp bốn mô hình. Hàng là nhãn thật, cột là nhãn dự đoán; đường chéo bản chuẩn hóa là Recall từng lớp. Các ảnh tự sinh khi huấn luyện và có sẵn trong `reports/` trên GitHub. Có thể xuất lại từ CSV, không cần chạy lại mô hình:
 
 ```powershell
-# Từ thư mục gốc repository đã clone:
-.\.venv\Scripts\python.exe .\vit_four_algorithms\export_confusion_matrices.py --output .\reports
+# Chạy tại vit_four_algorithms
+..\.venv\Scripts\python.exe -m skin_vit confusion --output ..\reports
 ```
 
-Launcher tự dùng `..\.venv\Scripts\python.exe`. Nếu dùng môi trường mới, cài `requirements.txt` và PyTorch tương thích GPU. Tham số đường dẫn, seed, workers và thiết bị có trong `python train.py --help`.
+Launcher tự dùng `..\.venv\Scripts\python.exe`. Nếu dùng môi trường mới, cài `requirements.txt` và PyTorch tương thích GPU. Tham số đường dẫn, seed, workers và thiết bị có trong `python -m skin_vit train --help`.
 
 ```powershell
 # Kiểm tra nhanh toàn bộ pipeline; kết quả riêng, không dùng để triển khai.
-.\train.ps1 -Smoke
+.\scripts\train.ps1 -Smoke
 
 # Chỉ chạy lại một kết quả đã hoàn tất khi chủ động yêu cầu ghi đè.
-.\train.ps1 -Overwrite
+.\scripts\train.ps1 -Overwrite
 
 # Thiết bị và cổng khác.
-.\web.ps1 -Port 7863 -Device cpu
+.\scripts\web.ps1 -Port 7863 -Device cpu
 ```
 
 ## Thử bộ train đã cân bằng
@@ -60,62 +60,62 @@ Launcher tự dùng `..\.venv\Scripts\python.exe`. Nếu dùng môi trường m�
 Trên máy đã có bộ `data/2/splits`, dùng:
 
 ```powershell
-.\train.ps1 -Balanced
-.\web.ps1 -Balanced
+.\scripts\train.ps1 -Balanced
+.\scripts\web.ps1 -Balanced
 ```
 
 Tải mô hình cân bằng đã huấn luyện từ Release v1.1.0 để dự đoán mà không cần bộ ảnh:
 
 ```powershell
-.\download_models.ps1 -Balanced
-.\web.ps1 -Balanced
+.\scripts\download_models.ps1 -Balanced
+.\scripts\web.ps1 -Balanced
 ```
 
 Tải ảnh dữ liệu cân bằng và khôi phục các bản sao train:
 
 ```powershell
-.\download_balanced_data.ps1
+.\scripts\download_balanced_data.ps1
 ```
 
-Gói dữ liệu khoảng 1,61 GB chỉ chứa ảnh nguồn; `restore_balanced_data.py` tạo lại các bản sao từ manifest, kiểm tra SHA-256 của toàn bộ ảnh và kiểm tra bộ chia. Sau khi tải mô hình có sẵn, muốn huấn luyện thêm một lượt mới hãy dùng `python train.py --balanced --output artifacts/balanced_rerun` để lưu riêng.
+Gói dữ liệu khoảng 1,61 GB chỉ chứa ảnh nguồn; `python -m skin_vit restore` tạo lại các bản sao từ manifest, kiểm tra SHA-256 của toàn bộ ảnh và kiểm tra bộ chia. Sau khi tải mô hình có sẵn, muốn huấn luyện thêm một lượt mới hãy dùng `python -m skin_vit train --balanced --output artifacts/balanced_rerun` để lưu riêng.
 
 Nhãn đáp án, dự đoán từng thuật toán và cờ đúng/sai nằm trong `answers/balanced/` ở repository. Báo cáo và ảnh confusion matrix nằm trong `reports/balanced/`.
 
-Sau khi chạy xong, xuất bảng đối chiếu với lượt train gốc bằng `python compare_training_runs.py`. Báo cáo nằm ở `artifacts/balanced/ORIGINAL_VS_BALANCED.md`.
+Sau khi chạy xong, xuất bảng đối chiếu với lượt train gốc bằng `python -m skin_vit compare`. Báo cáo nằm ở `artifacts/balanced/ORIGINAL_VS_BALANCED.md`.
 
 Kết quả riêng nằm tại `artifacts/balanced/`; kết quả train gốc tại `artifacts/full/` được giữ lại. Bộ `data/2` có 8.020 mẫu train, mỗi lớp 1.145–1.146 mẫu; gồm 3.798 ảnh nguồn và 4.222 bản sao. Đây là giảm mẫu lớp nhiều và lặp ảnh lớp ít, không phải SMOTE hay ảnh tăng cường mới. Validation/test vẫn là 1.005/990 ảnh của bộ chia ban đầu.
 
-Nếu đã có cache từ lần chạy gốc, có thể chạy `python prepare_balanced_cache.py` trước để kiểm tra SHA-256 của từng ảnh sao chép và ánh xạ đúng đặc trưng ViT đã lưu. Chỉ tái sử dụng khi nội dung ảnh, checkpoint, nhãn và tập dữ liệu gốc khớp. ViT tiếp tục đóng băng hoàn toàn; bốn bộ phân loại được huấn luyện lại từ đầu với cùng ba cấu hình mỗi thuật toán.
+Nếu đã có cache từ lần chạy gốc, có thể chạy `python -m skin_vit cache` trước để kiểm tra SHA-256 của từng ảnh sao chép và ánh xạ đúng đặc trưng ViT đã lưu. Chỉ tái sử dụng khi nội dung ảnh, checkpoint, nhãn và tập dữ liệu gốc khớp. ViT tiếp tục đóng băng hoàn toàn; bốn bộ phân loại được huấn luyện lại từ đầu với cùng ba cấu hình mỗi thuật toán.
 
 ## Đánh giá lại mô hình đã lưu
 
-`evaluate_balanced_report.py` chạy lại suy luận từ toàn bộ ảnh validation/test cho cả bốn mô hình của lượt gốc và lượt cân bằng. Script không huấn luyện lại và không lấy đặc trưng từ cache cũ. Nó kiểm tra SHA-256 của checkpoint, bộ phân loại, CSV chia tập và từng ảnh; đối chiếu tập giữ lại và số dự đoán khác với kết quả đã lưu.
+`python -m skin_vit evaluate` chạy lại suy luận từ toàn bộ ảnh validation/test cho cả bốn mô hình của lượt gốc và lượt cân bằng. Script không huấn luyện lại và không lấy đặc trưng từ cache cũ. Nó kiểm tra SHA-256 của checkpoint, bộ phân loại, CSV chia tập và từng ảnh; đối chiếu tập giữ lại và số dự đoán khác với kết quả đã lưu.
 
 Cần có đầy đủ `artifacts/full/`, `artifacts/balanced/` và bộ ảnh cân bằng. Đường dẫn `split_source` trong `artifacts/balanced/protocol.json` phải trỏ đến bộ chia của chính lượt huấn luyện đó, với đường dẫn ảnh còn hợp lệ. Script yêu cầu CSV có `source_image_id` và `sha256`. Mỗi lần đánh giá dùng một thư mục đầu ra mới:
 
 ```powershell
 # Chạy tại vit_four_algorithms, trong Terminal của VS Code hoặc PowerShell.
-..\.venv\Scripts\python.exe .\evaluate_balanced_report.py --output .\artifacts\balanced_evaluation_new
+..\.venv\Scripts\python.exe -m skin_vit evaluate --output .\artifacts\balanced_evaluation_new
 ```
 
 Đầu ra có `comparison.csv`, `evaluation_summary.json` và dự đoán, classification report, confusion matrix cho từng mô hình. Lượt kiểm tra ngày 02/12/2026 dùng 1.005 ảnh validation và 990 ảnh test; dự đoán test của cả tám mô hình khớp hoàn toàn kết quả đã lưu.
 
 ## Thử cho toàn bộ ViT học thêm
 
-`finetune_balanced_vit.py` là một thí nghiệm riêng: cập nhật toàn bộ ViT-B/16 và đầu tuyến tính bảy lớp. Tổng cộng **85.804.039 tham số được cập nhật**, thay vì giữ nguyên 85.798.656 tham số của bộ trích đặc trưng rồi huấn luyện DT/kNN/SVM/MLP. Kết quả bốn bộ phân loại ở trên vẫn thuộc phương án ViT đóng băng.
+`python -m skin_vit finetune` là một thí nghiệm riêng: cập nhật toàn bộ ViT-B/16 và đầu tuyến tính bảy lớp. Tổng cộng **85.804.039 tham số được cập nhật**, thay vì giữ nguyên 85.798.656 tham số của bộ trích đặc trưng rồi huấn luyện DT/kNN/SVM/MLP. Kết quả bốn bộ phân loại ở trên vẫn thuộc phương án ViT đóng băng.
 
 Cần CUDA, checkpoint ViT và bộ ảnh cân bằng đúng với `artifacts/balanced/protocol.json`. CSV của bộ chia phải có `sha256`; script kiểm tra nội dung ảnh trước khi train. Mặc định dùng tối đa **30 epoch**, AdamW, learning rate **0,00001**, weight decay **0,0001**, seed **42**, batch **2** và tích lũy **8 bước**, tương đương batch hiệu dụng **16 ảnh**.
 
 ```powershell
 # Chạy tại vit_four_algorithms; luôn dùng thư mục output mới.
-..\.venv\Scripts\python.exe .\finetune_balanced_vit.py --output .\artifacts\vit_finetune_new --epochs 30 --patience 5 --min-delta 0.002 --batch-size 2 --accumulation 8
+..\.venv\Scripts\python.exe -m skin_vit finetune --output .\artifacts\vit_finetune_new --epochs 30 --patience 5 --min-delta 0.002 --batch-size 2 --accumulation 8
 ```
 
 Sau mỗi epoch, script đánh giá Macro-F1 validation. Dừng nếu 5 epoch liên tiếp không vượt mốc cải thiện đáng kể hơn 0,002, tương đương 0,2 điểm phần trăm. Checkpoint có Macro-F1 validation cao nhất được giữ lại, kể cả checkpoint khởi đầu ở epoch 0. Test chỉ được đánh giá sau khi đã chốt checkpoint.
 
 Theo dõi bằng `status.json`, `history.csv` và log Terminal. `verified_first_update.json` xác nhận trọng số backbone và đầu phân loại thực sự thay đổi. Khi hoàn tất, script ghi `result.json`, `predictions.csv`, `classification_report.json`, `confusion_matrix.csv` và `training_curves.png`. Script chưa hỗ trợ tiếp tục giữa một epoch; lần chạy lại cần output mới. Không tự dùng checkpoint fine-tuning này cho giao diện bốn bộ phân loại.
 
-Lượt thử trên RTX 4050 6 GB ngày 02/12/2026 **chưa hoàn tất do thiếu bộ nhớ GPU**, chưa có kết quả test để kết luận hiệu quả fine-tuning. Batch nhỏ và gradient checkpointing giúp giảm bộ nhớ nhưng không bảo đảm đủ VRAM khi chạy cùng ứng dụng khác. Có thể chạy demo bốn thuật toán trên CPU bằng `web.ps1 -Balanced -Device cpu` để nhường GPU cho huấn luyện.
+Lượt thử trên RTX 4050 6 GB ngày 02/12/2026 **chưa hoàn tất do thiếu bộ nhớ GPU**, chưa có kết quả test để kết luận hiệu quả fine-tuning. Batch nhỏ và gradient checkpointing giúp giảm bộ nhớ nhưng không bảo đảm đủ VRAM khi chạy cùng ứng dụng khác. Có thể chạy demo bốn thuật toán trên CPU bằng `.\scripts\web.ps1 -Balanced -Device cpu` để nhường GPU cho huấn luyện.
 
 ## Phương pháp
 
@@ -134,10 +134,23 @@ ViT đã được huấn luyện/chọn checkpoint trong thí nghiệm trước,
 
 ```text
 vit_four_algorithms/
-  core.py             # ViT, dữ liệu, bốn thuật toán, suy luận
-  train.py            # Huấn luyện, chọn mô hình, báo cáo
-  app.py              # Giao diện Gradio tiếng Việt
-  train.ps1 / web.ps1  # Launcher Windows
+  scripts/            # Lệnh PowerShell để chạy dự án và tải dữ liệu
+  skin_vit/
+    __main__.py       # python -m skin_vit --help
+    config.py         # Nhãn lớp, kiến trúc, đường dẫn mặc định
+    files.py          # SHA-256 và ghi JSON
+    data/             # Đọc ảnh, bộ chia, đặc trưng, cache, dữ liệu cân bằng
+    models/
+      vit.py          # Nạp và đóng băng ViT
+      decision_tree.py / knn.py / svm.py / ann.py  # Mỗi thuật toán một file
+      classifiers.py  # Ghép StandardScaler và bộ phân loại
+      scores.py       # Xác suất và decision score
+      predictor.py    # Dự đoán ảnh mới bằng mô hình đã lưu
+    training/         # Chuẩn bị → trích đặc trưng → chọn mô hình → đánh giá
+    evaluation/       # Chỉ số, báo cáo, biểu đồ và so sánh thí nghiệm
+    ui/               # Bố cục, xử lý sự kiện, bảng và CSS giao diện
+    experiments/      # Thí nghiệm full fine-tuning ViT riêng
+    README.md         # Bản đồ code và thứ tự đọc khi bảo vệ
   assets/             # Snapshot checkpoint ViT, sinh khi chạy
   artifacts/
     cache/            # Đặc trưng theo hash checkpoint và ảnh
@@ -149,6 +162,9 @@ vit_four_algorithms/
       search_results.csv / selection.json / protocol.json / manifest.json
     smoke/            # Kiểm thử nhanh, tách riêng kết quả thật
 ```
+
+Code chính đã được tách theo chức năng; xem [bản đồ code](skin_vit/README.md).
+Chạy `python -m skin_vit --help` trong thư mục dự án để xem tất cả lệnh.
 
 Cache tự thay đổi khi checkpoint, thứ tự mẫu, nhãn, kích thước hoặc thời gian sửa ảnh thay đổi. Snapshot ViT và các mô hình được kiểm tra SHA-256 khi giao diện nạp. Chỉ dùng file joblib cục bộ do dự án tạo, không nạp file mô hình không rõ nguồn gốc.
 

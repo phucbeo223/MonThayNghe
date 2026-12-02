@@ -87,6 +87,36 @@ Kết quả riêng nằm tại `artifacts/balanced/`; kết quả train gốc t�
 
 Nếu đã có cache từ lần chạy gốc, có thể chạy `python prepare_balanced_cache.py` trước để kiểm tra SHA-256 của từng ảnh sao chép và ánh xạ đúng đặc trưng ViT đã lưu. Chỉ tái sử dụng khi nội dung ảnh, checkpoint, nhãn và tập dữ liệu gốc khớp. ViT tiếp tục đóng băng hoàn toàn; bốn bộ phân loại được huấn luyện lại từ đầu với cùng ba cấu hình mỗi thuật toán.
 
+## Đánh giá lại mô hình đã lưu
+
+`evaluate_balanced_report.py` chạy lại suy luận từ toàn bộ ảnh validation/test cho cả bốn mô hình của lượt gốc và lượt cân bằng. Script không huấn luyện lại và không lấy đặc trưng từ cache cũ. Nó kiểm tra SHA-256 của checkpoint, bộ phân loại, CSV chia tập và từng ảnh; đối chiếu tập giữ lại và số dự đoán khác với kết quả đã lưu.
+
+Cần có đầy đủ `artifacts/full/`, `artifacts/balanced/` và bộ ảnh cân bằng. Đường dẫn `split_source` trong `artifacts/balanced/protocol.json` phải trỏ đến bộ chia của chính lượt huấn luyện đó, với đường dẫn ảnh còn hợp lệ. Script yêu cầu CSV có `source_image_id` và `sha256`. Mỗi lần đánh giá dùng một thư mục đầu ra mới:
+
+```powershell
+# Chạy tại vit_four_algorithms, trong Terminal của VS Code hoặc PowerShell.
+..\.venv\Scripts\python.exe .\evaluate_balanced_report.py --output .\artifacts\balanced_evaluation_new
+```
+
+Đầu ra có `comparison.csv`, `evaluation_summary.json` và dự đoán, classification report, confusion matrix cho từng mô hình. Lượt kiểm tra ngày 02/12/2026 dùng 1.005 ảnh validation và 990 ảnh test; dự đoán test của cả tám mô hình khớp hoàn toàn kết quả đã lưu.
+
+## Thử cho toàn bộ ViT học thêm
+
+`finetune_balanced_vit.py` là một thí nghiệm riêng: cập nhật toàn bộ ViT-B/16 và đầu tuyến tính bảy lớp. Tổng cộng **85.804.039 tham số được cập nhật**, thay vì giữ nguyên 85.798.656 tham số của bộ trích đặc trưng rồi huấn luyện DT/kNN/SVM/MLP. Kết quả bốn bộ phân loại ở trên vẫn thuộc phương án ViT đóng băng.
+
+Cần CUDA, checkpoint ViT và bộ ảnh cân bằng đúng với `artifacts/balanced/protocol.json`. CSV của bộ chia phải có `sha256`; script kiểm tra nội dung ảnh trước khi train. Mặc định dùng tối đa **30 epoch**, AdamW, learning rate **0,00001**, weight decay **0,0001**, seed **42**, batch **2** và tích lũy **8 bước**, tương đương batch hiệu dụng **16 ảnh**.
+
+```powershell
+# Chạy tại vit_four_algorithms; luôn dùng thư mục output mới.
+..\.venv\Scripts\python.exe .\finetune_balanced_vit.py --output .\artifacts\vit_finetune_new --epochs 30 --patience 5 --min-delta 0.002 --batch-size 2 --accumulation 8
+```
+
+Sau mỗi epoch, script đánh giá Macro-F1 validation. Dừng nếu 5 epoch liên tiếp không vượt mốc cải thiện đáng kể hơn 0,002, tương đương 0,2 điểm phần trăm. Checkpoint có Macro-F1 validation cao nhất được giữ lại, kể cả checkpoint khởi đầu ở epoch 0. Test chỉ được đánh giá sau khi đã chốt checkpoint.
+
+Theo dõi bằng `status.json`, `history.csv` và log Terminal. `verified_first_update.json` xác nhận trọng số backbone và đầu phân loại thực sự thay đổi. Khi hoàn tất, script ghi `result.json`, `predictions.csv`, `classification_report.json`, `confusion_matrix.csv` và `training_curves.png`. Script chưa hỗ trợ tiếp tục giữa một epoch; lần chạy lại cần output mới. Không tự dùng checkpoint fine-tuning này cho giao diện bốn bộ phân loại.
+
+Lượt thử trên RTX 4050 6 GB ngày 02/12/2026 **chưa hoàn tất do thiếu bộ nhớ GPU**, chưa có kết quả test để kết luận hiệu quả fine-tuning. Batch nhỏ và gradient checkpointing giúp giảm bộ nhớ nhưng không bảo đảm đủ VRAM khi chạy cùng ứng dụng khác. Có thể chạy demo bốn thuật toán trên CPU bằng `web.ps1 -Balanced -Device cpu` để nhường GPU cho huấn luyện.
+
 ## Phương pháp
 
 1. Kế thừa checkpoint `results/benchmark_70train_30frozen/vit_base_patch16_224/best_model.pth` của dự án gốc. Sao chép snapshot theo SHA-256 vào `assets/`, không sửa checkpoint gốc, không tải trọng số từ Internet.

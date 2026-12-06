@@ -95,6 +95,19 @@ Mở **http://127.0.0.1:7862**. Giao diện có tải ảnh, chọn tự động
 
 Mã nguồn và kết quả gọn nằm trong Git. Checkpoint ViT cùng bốn bộ phân loại nằm trong [Release v1.0.0](https://github.com/phucbeo223/MonThayNghe/releases/tag/v1.0.0), do checkpoint vượt giới hạn kích thước file GitHub. Script tải mô hình kiểm tra SHA-256 trước khi giải nén. Không cần bộ ảnh HAM10000 để chạy dự đoán với mô hình đã có.
 
+## Huấn luyện lại trên giao diện
+
+Giao diện DERMAViT dùng nền sáng, tông xanh y tế và khung tải tệp xanh nhạt nét đứt. Trong tab **Huấn luyện lại**:
+
+1. Tải một ZIP có ảnh trong bảy thư mục lớp `akiec`, `bcc`, `bkl`, `df`, `mel`, `nv`, `vasc`; hoặc tải ảnh rời kèm CSV có `image_path`, `dx`, `lesion_id`. CSV cũng có thể đặt trong ZIP với tên `metadata.csv` hoặc `labels.csv`.
+2. Chọn chỉ dùng bộ ảnh mới, hoặc bổ sung vào train của phiên bản đang dùng và giữ validation/test hiện tại. Với bộ dữ liệu mới, mỗi lớp cần ít nhất 5 nhóm độc lập; bộ chia theo nhóm xấp xỉ 60/20/20. Có thể thêm `patient_id` để giữ ảnh của cùng bệnh nhân trong một tập.
+3. Bấm **Bắt đầu huấn luyện**, theo dõi tiến độ, số ảnh và nhật ký; có thể dừng lượt đang chạy.
+4. Khi hoàn tất, mở **Phiên bản mô hình** ở đầu trang rồi bấm **Dùng mô hình đã chọn**. Dự đoán, bảng so sánh, biểu đồ và báo cáo cùng chuyển sang phiên bản đó.
+
+Mỗi lượt tạo mới DT/kNN/SVM/ANN và bộ chuẩn hóa; ViT tiếp tục đóng băng. Các lượt lưu riêng tại `artifacts/retrain/`, giữ kết quả cũ. Ảnh rời cần CSV dù tải một hay nhiều ảnh; ZIP chia thư mục theo lớp không bắt buộc CSV. Nếu chỉ muốn dự đoán một ảnh, dùng tab **Phân tích ảnh**, không cần CSV.
+
+[Chi tiết cách chuẩn bị dữ liệu và giới hạn tải lên](vit_four_algorithms/README.md). Ảnh tải lên, checkpoint, cache và kết quả train được giữ cục bộ, không đưa vào Git.
+
 ## Huấn luyện lại
 
 Chuẩn bị thư mục chứa ba CSV `train.csv`, `validation.csv`, `test.csv`, mỗi CSV có `image_id`, `lesion_id`, `dx`, `image_path`. Đường dẫn ảnh phải tồn tại trên máy đang chạy. Các tập phải tách biệt theo tổn thương, bao gồm đủ bảy nhãn `akiec`, `bcc`, `bkl`, `df`, `mel`, `nv`, `vasc`.

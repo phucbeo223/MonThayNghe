@@ -6,6 +6,7 @@ import torch
 from ..config import ARCHITECTURE, LABELS
 
 
+# Chon CPU hoac CUDA theo yeu cau va kha nang cua may.
 def resolve_device(device: str = "auto") -> str:
     if device == "auto":
         return "cuda" if torch.cuda.is_available() else "cpu"
@@ -14,6 +15,7 @@ def resolve_device(device: str = "auto") -> str:
     return device
 
 
+# Nap checkpoint ViT, bo dau phan loai va dong bang trong so de trich dac trung.
 def load_extractor(checkpoint: Path, device: str = "auto"):
     import timm
 

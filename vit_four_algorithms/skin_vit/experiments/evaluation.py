@@ -10,14 +10,17 @@ from ..evaluation.metrics import metrics
 
 
 class LabeledImages(ImageRows):
+    # Chuan bi danh sach anh va doi nhan chu thanh chi so lop de tinh loss.
     def __init__(self, frame):
         super().__init__(frame)
         self.targets = [LABELS.index(label) for label in frame.dx]
 
+    # Tra ve tensor anh va chi so nhan tuong ung tai vi tri index.
     def __getitem__(self, index):
         return super().__getitem__(index), self.targets[index]
 
 
+# Cham ViT tren tap anh co nhan, tra ve cac chi so, loss, nhan du doan va logits.
 @torch.inference_mode()
 def evaluate(model, loader, device):
     model.eval()
@@ -36,6 +39,7 @@ def evaluate(model, loader, device):
     return {**metrics(actual, prediction), "loss": loss_sum / len(actual)}, prediction, logits
 
 
+# Luu trong so vao file tam roi thay checkpoint dich sau khi ghi xong.
 def save_weights(model, path):
     temporary = path.with_suffix(".tmp.pth")
     torch.save({key: value.detach().cpu() for key, value in model.state_dict().items()}, temporary)

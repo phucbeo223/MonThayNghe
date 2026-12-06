@@ -12,6 +12,7 @@ from ..files import write_json
 from ..models.scores import model_scores
 
 
+# Cham cac mo hinh da chot tren test, luu du doan tung anh va tra ve bang so sanh.
 def evaluate_selected(args, output, frames, features, targets, selected, winner):
     comparison = []
     for algorithm, item in selected.items():

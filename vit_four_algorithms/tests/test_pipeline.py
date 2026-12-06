@@ -15,10 +15,29 @@ from skin_vit.data.features import extract_features
 from skin_vit.data.splits import validate_disjoint
 from skin_vit.models.classifiers import candidates
 from skin_vit.models.predictor import Predictor
+from skin_vit.models.probabilities import class_probabilities, fit_svm_calibration, load_svm_calibration
 from skin_vit.models.scores import model_scores
 
 
 class PipelineTests(unittest.TestCase):
+    def test_svm_probability_calibration_survives_manifest_roundtrip(self):
+        from sklearn.linear_model import LogisticRegression
+
+        X, indices = make_classification(n_samples=280, n_features=12, n_informative=9,
+                                         n_classes=7, n_clusters_per_class=1, random_state=4)
+        labels = np.asarray(LABELS)[indices]
+        _, svm = next(candidates("SVM", smoke=True))
+        svm.fit(X[:140], labels[:140])
+        record = fit_svm_calibration(svm, X[140:245], labels[140:245], "model-a")
+        manifest = {"model_sha256": {"SVM": "model-a"}, "svm_calibration": json.loads(json.dumps(record))}
+        probabilities = class_probabilities(svm, X[245:], load_svm_calibration(manifest))
+        reference = LogisticRegression(max_iter=1000).fit(svm.decision_function(X[140:245]), labels[140:245])
+        np.testing.assert_allclose(probabilities, reference.predict_proba(svm.decision_function(X[245:])))
+        np.testing.assert_allclose(probabilities.sum(axis=1), 1)
+        manifest["model_sha256"]["SVM"] = "model-b"
+        with self.assertRaises(ValueError):
+            load_svm_calibration(manifest)
+
     def test_rejects_same_lesion_with_different_images(self):
         frames = {
             "train": pd.DataFrame({"image_id": ["a"], "lesion_id": ["same"], "image_path": ["a.jpg"]}),

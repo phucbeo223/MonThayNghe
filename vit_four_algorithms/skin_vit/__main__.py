@@ -16,6 +16,7 @@ COMMANDS = {
 }
 
 
+# Doc lenh nguoi dung nhap va goi main() cua module tuong ung.
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)

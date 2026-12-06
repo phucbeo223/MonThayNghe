@@ -10,6 +10,7 @@ from ..files import sha256_file, write_json
 from .evaluation import evaluate
 
 
+# Nap checkpoint tot nhat, danh gia tren test va luu ket qua cung bieu do huan luyen.
 def finish_finetuning(args, output, model, device, frames, loaders, checkpoint_hash, trainable, started, best_path, best_epoch, best_score, baseline, history, status):
     torch.cuda.empty_cache()
     model.load_state_dict(torch.load(best_path, map_location="cpu", weights_only=True), strict=True)

@@ -11,15 +11,18 @@ from ..config import ALGORITHMS
 from ..evaluation.metrics import metrics
 from ..files import write_json
 from ..models.classifiers import candidates
+from .progress import report_progress
 
 
+# Huan luyen tung cau hinh tren train, roi chon cau hinh va thuat toan bang Macro-F1 validation.
 def search_classifiers(args, output, features, targets):
     (output / "models").mkdir(exist_ok=True)
     selected = {}
     search_rows = []
-    for algorithm in ALGORITHMS:
+    for algorithm_index, algorithm in enumerate(ALGORITHMS):
         best_score = -1.0
-        for config, pipeline in candidates(algorithm, args.seed, args.smoke):
+        for config_index, (config, pipeline) in enumerate(candidates(algorithm, args.seed, args.smoke)):
+            report_progress(output, 45 + algorithm_index * 10 + config_index * 3, f"Huấn luyện {algorithm} · cấu hình {config_index + 1}")
             print(f"Training {algorithm}: {config}", flush=True)
             started = time.perf_counter()
             with warnings.catch_warnings(record=True) as caught:

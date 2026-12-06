@@ -18,6 +18,7 @@ from ..models.vit import load_extractor
 from .metrics import metrics
 
 
+# Danh gia lai cac mo hinh da luu tu anh validation va test cua luot goc va luot can bang.
 def evaluate(destination):
     destination = Path(destination).resolve()
     destination.mkdir(parents=True, exist_ok=False)
@@ -101,6 +102,7 @@ def evaluate(destination):
     print(f"Saved: {destination}", flush=True)
 
 
+# Doc thu muc dau ra va chay danh gia lai mo hinh.
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)

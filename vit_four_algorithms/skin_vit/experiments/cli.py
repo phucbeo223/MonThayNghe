@@ -9,6 +9,7 @@ from ..config import DEFAULT_CHECKPOINT, PROJECT
 from .finetune import run
 
 
+# Doc tham so fine-tuning nhu so epoch, toc do hoc va so buoc tich luy gradient.
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
@@ -30,6 +31,7 @@ def parse_args():
     return args
 
 
+# Khoi dong thi nghiem fine-tuning ViT voi cac tham so da doc.
 def main():
     if hasattr(ctypes, "windll"):
         ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)

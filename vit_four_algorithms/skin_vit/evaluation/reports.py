@@ -8,6 +8,7 @@ import pandas as pd
 from .confusion import export_confusion_matrices
 
 
+# Doc bao cao cua mot thuat toan va lap bang Precision, Recall, F1 va so anh theo lop.
 def classification_table(output: Path, algorithm: str) -> pd.DataFrame:
     columns = ["Mã lớp", "Precision (%)", "Recall (%)", "F1 (%)", "Số ảnh"]
     path = Path(output) / "evaluation" / algorithm / "classification_report.json"
@@ -28,6 +29,7 @@ def classification_table(output: Path, algorithm: str) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=columns)
 
 
+# Tong hop ket qua, bang theo lop va ma tran nham lan thanh bao cao thi nghiem.
 def write_report(frame: pd.DataFrame, output: Path, winner: str) -> None:
     output = Path(output)
     export_confusion_matrices(output, frame.algorithm.tolist())
@@ -54,10 +56,12 @@ def write_report(frame: pd.DataFrame, output: Path, winner: str) -> None:
         "| Thuật toán | Số lượng | Chuẩn hóa theo hàng | CSV |", "|---|---|---|---|",
     ]
     protocol_path = output / "protocol.json"
+    protocol = {}
     if protocol_path.is_file():
-        distribution = json.loads(protocol_path.read_text(encoding="utf-8")).get("training_distribution", {})
+        protocol = json.loads(protocol_path.read_text(encoding="utf-8"))
+        distribution = protocol.get("training_distribution", {})
         if distribution:
-            description = "cân bằng" if distribution.get("balanced") else "gốc, chưa cân bằng"
+            description = "cân bằng theo số mẫu" if distribution.get("balanced") else "chưa cân bằng"
             lines.insert(4, f"Train {description}; {distribution['train_unique_source_images']} ảnh nguồn, {distribution['train_duplicate_samples']} mẫu lặp. ViT đóng băng hoàn toàn.\n")
     for algorithm in frame.algorithm:
         prefix = f"evaluation/{algorithm}"
@@ -76,5 +80,12 @@ def write_report(frame: pd.DataFrame, output: Path, winner: str) -> None:
         for label, precision, recall, f1, support in details.itertuples(index=False, name=None):
             lines.append(f"| {label} | {precision:.2f}% | {recall:.2f}% | {f1:.2f}% | {support} |")
         lines.append("")
-    lines.append("Đây là dữ liệu kiểm thử nội bộ đã có từ thí nghiệm trước; chưa phải xác nhận lâm sàng trên dữ liệu độc lập.")
+    source = protocol.get("dataset_source", {})
+    if source:
+        lines.append("Lượt này dùng ảnh và nhãn do người dùng tải lên" + (", bổ sung vào train và giữ lại validation/test của lượt trước." if source.get("mode") == "append" else ", chia train/validation/test theo nhóm xấp xỉ 60/20/20."))
+        lines.append("ViT tiếp tục đóng băng; chưa xác lập tính độc lập với dữ liệu đã dùng để học checkpoint. Kết quả chưa phải xác nhận lâm sàng.")
+        if not source.get("metadata_supplied"):
+            lines.append("Không có metadata tổn thương/bệnh nhân: chỉ kiểm tra ảnh trùng bằng SHA-256, chưa xác nhận tách theo tổn thương hoặc bệnh nhân.")
+    else:
+        lines.append("Đây là dữ liệu kiểm thử nội bộ đã có từ thí nghiệm trước; chưa phải xác nhận lâm sàng trên dữ liệu độc lập.")
     (output / "REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

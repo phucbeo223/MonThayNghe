@@ -13,6 +13,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 
+# Doc ma tran tu CSV va kiem tra nhan hang, nhan cot va cac gia tri dem.
 def load_matrix(path):
     frame = pd.read_csv(path, index_col=0)
     if frame.index.tolist() != frame.columns.tolist():
@@ -23,6 +24,7 @@ def load_matrix(path):
     return frame.columns.tolist(), values.astype(int)
 
 
+# Ve ma tran nham lan theo so anh hoac ti le tren tung hang nhan that.
 def draw_matrix(axis, counts, labels, title, normalized=False, vmax=None):
     support = counts.sum(axis=1)
     fractions = np.divide(counts, support[:, None], out=np.zeros_like(counts, dtype=float), where=support[:, None] != 0)
@@ -48,6 +50,7 @@ def draw_matrix(axis, counts, labels, title, normalized=False, vmax=None):
     return graphic, fractions
 
 
+# Xuat ma tran nham lan cua tung thuat toan va anh tong hop cho bon mo hinh.
 def export_confusion_matrices(output, algorithms=("DT", "kNN", "SVM", "ANN")):
     output = Path(output)
     matrices = []
@@ -91,6 +94,7 @@ def export_confusion_matrices(output, algorithms=("DT", "kNN", "SVM", "ANN")):
             plt.close(figure)
 
 
+# Doc thu muc ket qua va chay xuat hinh ma tran nham lan.
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=PROJECT / "artifacts/full")

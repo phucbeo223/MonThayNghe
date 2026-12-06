@@ -3,6 +3,7 @@
 import numpy as np
 
 
+# Ve va luu bieu do so sanh Macro-F1 validation va test cua bon thuat toan.
 def comparison_plot(frame, destination):
     import matplotlib
 

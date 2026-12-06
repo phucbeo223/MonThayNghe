@@ -14,6 +14,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 
+# Kiem tra hai luot dung cung tap danh gia, tinh chenh lech giua train goc va train can bang.
 def compare(original, balanced):
     original, balanced = Path(original), Path(balanced)
     protocols = [json.loads((folder / "protocol.json").read_text(encoding="utf-8")) for folder in (original, balanced)]
@@ -74,6 +75,7 @@ def compare(original, balanced):
     print(data[["algorithm", "original_test_macro_f1", "balanced_test_macro_f1", "delta_test_macro_f1_percentage_points"]].to_string(index=False))
 
 
+# Doc duong dan hai luot thi nghiem va chay so sanh ket qua.
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     base = PROJECT / "artifacts"

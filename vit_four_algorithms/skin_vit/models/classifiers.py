@@ -14,6 +14,7 @@ BUILDERS = {
 }
 
 
+# Lan luot tra ve tung cau hinh thu va pipeline gom StandardScaler cung bo phan loai.
 def candidates(algorithm: str, seed=42, smoke=False):
     if algorithm not in BUILDERS:
         raise ValueError(f"Unknown algorithm: {algorithm}")

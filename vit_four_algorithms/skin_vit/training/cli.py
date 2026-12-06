@@ -6,6 +6,7 @@ from pathlib import Path
 from ..config import DEFAULT_CHECKPOINT, DEFAULT_OUTPUT, DEFAULT_SPLITS, PROJECT
 
 
+# Doc tham so dong lenh cho luot huan luyen bon bo phan loai.
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", type=Path, default=DEFAULT_CHECKPOINT)
@@ -28,6 +29,7 @@ def parse_args():
     return args
 
 
+# Khoi dong luot huan luyen voi cac tham so da doc.
 def main():
     from .pipeline import run
 

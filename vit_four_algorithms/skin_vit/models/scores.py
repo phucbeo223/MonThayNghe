@@ -3,6 +3,7 @@
 from ..config import LABELS
 
 
+# Lay xac suat hoac diem quyet dinh SVM, roi sap cac cot diem theo thu tu bay nhan.
 def model_scores(pipeline, features):
     """Return scores with an explicit meaning; SVM margins are NOT probabilities."""
     classes = list(pipeline.classes_)

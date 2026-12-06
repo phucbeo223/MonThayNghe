@@ -3,3 +3,4 @@ artifacts/
 assets/
 *.log
 .gradio/
+graphify-out/

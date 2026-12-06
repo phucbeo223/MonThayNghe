@@ -45,6 +45,7 @@ python -m skin_vit web → ui/cli.py → ui/app.py → ui/controller.py → mode
 - `ui/controller.py`: trạng thái sẵn sàng, nạp Predictor lần đầu, xử lý dự đoán.
 - `ui/tables.py`: bảng so sánh kết quả; `ui/style.py`: CSS.
 - `models/scores.py`: phân biệt xác suất đầu ra chưa hiệu chỉnh và decision score của SVM.
+- `models/probabilities.py`: tính xác suất hiển thị cho từng ảnh. SVM dùng hồi quy logistic học trên validation sau khi chọn mô hình. DT, kNN và ANN dùng xác suất trực tiếp của bộ phân loại.
 
 ## Full fine-tuning ViT là thí nghiệm riêng
 

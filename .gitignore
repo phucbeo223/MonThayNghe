@@ -5,4 +5,4 @@ __pycache__/
 *.log
 vit-four-algorithms-trained.zip
 *.zip
-data/
+/data/

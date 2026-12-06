@@ -4,6 +4,7 @@ from functools import partial
 from sklearn.neural_network import MLPClassifier
 
 
+# Tao cac cau hinh MLP de thu so tang an, so neuron va muc phat trong so alpha.
 def configuration(seed=42, smoke=False):
     configs = [
         {"hidden_layer_sizes": (128,), "alpha": 0.0001},

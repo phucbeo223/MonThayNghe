@@ -3,6 +3,7 @@
 import pandas as pd
 
 
+# Doc ket qua thi nghiem va dinh dang bang so sanh bon thuat toan cho giao dien.
 def comparison_table(output):
     path = output / "comparison.csv"
     if not path.exists():

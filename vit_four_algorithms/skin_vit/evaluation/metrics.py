@@ -7,6 +7,7 @@ from sklearn.metrics import (
 from ..config import LABELS
 
 
+# So sanh nhan that voi nhan du doan de tinh Accuracy, Precision, Recall va cac chi so F1.
 def metrics(y_true, prediction):
     return {
         "accuracy": float(accuracy_score(y_true, prediction)),

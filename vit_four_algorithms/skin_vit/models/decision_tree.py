@@ -4,6 +4,7 @@ from functools import partial
 from sklearn.tree import DecisionTreeClassifier
 
 
+# Khai bao cac cau hinh thu do sau cua cay va so mau toi thieu o moi la.
 def configuration(seed=42, smoke=False):
     configs = [
         {"max_depth": 8, "min_samples_leaf": 3},

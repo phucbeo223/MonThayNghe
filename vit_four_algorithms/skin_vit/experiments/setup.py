@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
+# Kiem tra du lieu, tao bo nap anh va mo gradient cho toan bo ViT de huan luyen tiep.
 def prepare_finetuning(args, output):
     random.seed(args.seed)
     np.random.seed(args.seed)

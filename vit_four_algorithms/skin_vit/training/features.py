@@ -7,8 +7,10 @@ from ..config import PROJECT
 from ..data.features import extract_features, feature_fingerprint
 from ..files import write_json
 from ..models.vit import load_extractor
+from .progress import report_progress
 
 
+# Dung cung mot ViT dong bang de lay dac trung cho train, validation va test.
 def build_features(args, output, frames, snapshot, checkpoint_hash, protocol):
     extractor, device = load_extractor(snapshot, args.device)
     protocol["device"] = device
@@ -16,7 +18,8 @@ def build_features(args, output, frames, snapshot, checkpoint_hash, protocol):
     write_json(output / "protocol.json", protocol)
     features = {}
     extraction_started = time.perf_counter()
-    for split, frame in frames.items():
+    for index, (split, frame) in enumerate(frames.items()):
+        report_progress(output, 10 + index * 11, f"ViT đang trích đặc trưng tập {split}: {len(frame)} ảnh")
         print(f"ViT features: {split}", flush=True)
         fingerprint = feature_fingerprint(frame, checkpoint_hash)
         features[split] = extract_features(

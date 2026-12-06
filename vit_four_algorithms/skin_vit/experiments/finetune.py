@@ -10,11 +10,13 @@ from .loop import train_epochs
 from .results import finish_finetuning
 
 
+# Dieu phoi viec chuan bi, huan luyen va danh gia checkpoint ViT duoc chon.
 def run(args):
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     started = time.perf_counter()
 
+    # Ghi trang thai hien tai va thoi gian da chay cua thi nghiem vao status.json.
     def status(**values):
         values.update(updated_utc=datetime.now(timezone.utc).isoformat(), elapsed_seconds=time.perf_counter() - started)
         write_json(output / "status.json", values)

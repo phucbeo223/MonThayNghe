@@ -9,6 +9,7 @@ from ..files import write_json
 from .evaluation import evaluate, save_weights
 
 
+# Huan luyen ViT theo epoch, tich luy gradient va giu checkpoint co Macro-F1 validation cao nhat.
 def train_epochs(args, output, model, device, frames, loaders, protocol, dtype, trainable, status):
     print(f"GPU: {protocol['hardware']}. Trainable: {trainable:,}/{protocol['total_parameters']:,}. Frozen: 0.", flush=True)
     print(f"Max epochs={args.epochs}, patience={args.patience}, min_delta={args.min_delta}, effective batch={protocol['effective_batch_size']}", flush=True)

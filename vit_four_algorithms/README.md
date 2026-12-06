@@ -44,6 +44,29 @@ Ma trận nhầm lẫn được xuất thành PNG số lượng và PNG chuẩn 
 
 Launcher tự dùng `..\.venv\Scripts\python.exe`. Nếu dùng môi trường mới, cài `requirements.txt` và PyTorch tương thích GPU. Tham số đường dẫn, seed, workers và thiết bị có trong `python -m skin_vit train --help`.
 
+## Huấn luyện lại từ ảnh tải lên
+
+Mở tab **Huấn luyện lại** trên giao diện. Tải **một ZIP** có các thư mục `akiec/`, `bcc/`, `bkl/`, `df/`, `mel/`, `nv/`, `vasc/`; hoặc tải **nhiều ảnh rời kèm CSV nhãn**. Ảnh dùng để huấn luyện phải có nhãn đúng đã xác định.
+
+CSV cần các cột `image_path`, `dx`, `lesion_id`. Với ZIP, `image_path` là đường dẫn tương đối trong ZIP; với ảnh rời, dùng tên tệp. Có thể tải CSV riêng hoặc đặt `metadata.csv`/`labels.csv` trong ZIP. Các ảnh cùng tổn thương phải dùng cùng `lesion_id`; có thể thêm `patient_id` để giữ toàn bộ ảnh của cùng bệnh nhân trong một tập, và `image_id` để đối chiếu mã ảnh nguồn.
+
+```csv
+image_path,dx,lesion_id
+mel/anh_01.jpg,mel,ton_thuong_01
+nv/anh_02.jpg,nv,ton_thuong_02
+```
+
+- **Chỉ dùng bộ ảnh tải lên:** cần đủ bảy lớp, mỗi lớp ít nhất 5 nhóm độc lập. Chia theo nhóm xấp xỉ 60% train, 20% validation, 20% test. Mức tối thiểu này chỉ đủ để chạy, không bảo đảm chất lượng. Có thể cần thêm nhóm nếu một bệnh nhân có nhiều lớp hoặc phân bố nhóm quá lệch.
+- **Bổ sung vào train của mô hình đang dùng:** thêm ảnh mới vào train, giữ validation/test. Bộ ảnh của phiên bản đang dùng phải còn tồn tại trên máy. Ảnh mới trùng nội dung, mã nguồn, tổn thương hoặc bệnh nhân với tập giữ lại bị từ chối; ảnh đã có trong train được bỏ qua nếu cùng nhãn.
+
+Ảnh trùng nội dung trong bộ tải lên chỉ giữ một bản; ảnh giống nhau nhưng khác nhãn bị từ chối. Nếu chỉ có thư mục nhãn, không có metadata, hệ thống chỉ chống trùng nội dung bằng SHA-256, chưa xác nhận tách theo tổn thương/bệnh nhân. ZIP được kiểm tra đường dẫn, ảnh hỏng và giới hạn dung lượng: 30.000 ảnh, 40 MB/ảnh, tổng 2 GB sau giải nén.
+
+Bấm **Bắt đầu huấn luyện** để chạy nền, xem tiến độ, số ảnh và nhật ký. Có thể bấm **Dừng huấn luyện**. Mỗi lượt lưu riêng tại `artifacts/retrain/<mã_lượt>/`, gồm bộ ảnh, CSV chia tập, bốn mô hình và báo cáo. Toàn bộ bốn bộ chuẩn hóa và bộ phân loại được fit mới; ViT vẫn đóng băng, không tiếp tục học từ các bộ phân loại cũ. Lượt mới vẫn chọn cấu hình và thuật toán bằng validation Macro-F1 rồi mới đánh giá test.
+
+Khi hoàn tất, phiên bản mới xuất hiện trong danh sách đầu trang. Bấm **Dùng mô hình đã chọn** để nạp mô hình mới và cập nhật đồng thời bảng so sánh, biểu đồ, báo cáo và ma trận nhầm lẫn. Kết quả cũ vẫn được giữ lại và có thể chọn lại trong danh sách. Lượt lỗi, bị dừng hoặc chưa hoàn tất không được dùng để dự đoán.
+
+Đây là huấn luyện lại **DT/kNN/SVM/ANN trên đặc trưng ViT cố định**, không phải khởi tạo và huấn luyện toàn bộ ViT từ đầu. Checkpoint ViT được kế thừa nên chưa xác lập tính độc lập giữa bộ ảnh tải lên và dữ liệu đã dùng để học checkpoint.
+
 ```powershell
 # Kiểm tra nhanh toàn bộ pipeline; kết quả riêng, không dùng để triển khai.
 .\scripts\train.ps1 -Smoke
@@ -126,7 +149,9 @@ Lượt thử trên RTX 4050 6 GB ngày 02/12/2026 **chưa hoàn tất do thiế
 5. Mỗi thuật toán thử ba cấu hình, chọn cấu hình bằng **Macro-F1 validation**; sau đó chọn thuật toán cũng bằng chỉ số này. Bằng điểm thì giữ cấu hình/thuật toán xuất hiện trước. ANN chạy tối đa 200 vòng, có thể dừng theo loss train; không chia thêm validation ngẫu nhiên bên trong.
 6. Sau khi đã cố định mô hình được chọn mới đánh giá test cho cả bốn. Không chọn lại thuật toán bằng điểm test. Không refit lên train+validation để giữ đúng mô hình đã đánh giá.
 
-SVM xuất **decision score, không phải xác suất**. DT, kNN, MLP xuất xác suất đầu ra chưa hiệu chỉnh; không được diễn giải là độ chắc chắn y khoa. Thời gian `classifier_ms_per_image` chỉ tính bộ phân loại trên đặc trưng, chưa gồm xử lý ảnh/ViT. Giao diện hiển thị riêng thời gian ViT + bộ phân loại cho ảnh đang phân tích.
+Giao diện hiển thị **Xác suất ước lượng (%)** của bảy lớp cho từng ảnh, sắp giảm dần và lấy lớp đứng đầu làm tiêu đề. DT, kNN và MLP dùng `predict_proba()`. Với SVM, sau khi chốt cấu hình, dự án học một mô hình hồi quy logistic đa lớp từ bảy điểm quyết định và nhãn thật của tập validation. Trên ảnh mới, mô hình này trả về phân bố xác suất. Các hệ số được lưu theo đúng phiên bản SVM, trong manifest của lượt mới hoặc đi kèm mã nguồn cho hai gói mô hình đã phát hành. Xác suất được làm tròn đến hai chữ số khi hiển thị.
+
+Các báo cáo so sánh thuật toán vẫn chấm nhãn do `pipeline.predict()` trả về. Với SVM, lớp có xác suất cao nhất sau hiệu chỉnh có thể khác nhãn bỏ phiếu trong báo cáo. Chỉ số `classifier_ms_per_image` trong báo cáo đo riêng bước phân loại trên đặc trưng. Giao diện đo cả ViT và bước phân loại.
 
 ViT đã được huấn luyện/chọn checkpoint trong thí nghiệm trước, vì vậy đây là so sánh các bộ phân loại **trên một biểu diễn cố định đã học**, không phải so sánh độc lập toàn bộ thuật toán từ ảnh thô. Test là bộ kiểm thử nội bộ đã sử dụng trước đây; không phải dữ liệu lâm sàng bên ngoài. Có lesion_id để chống trùng tổn thương, không có patient_id để xác nhận tách theo bệnh nhân.
 

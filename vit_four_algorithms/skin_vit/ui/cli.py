@@ -7,6 +7,7 @@ from ..config import DEFAULT_OUTPUT
 from .app import create_app
 
 
+# Doc cong, thiet bi va thu muc mo hinh roi khoi chay giao dien Gradio.
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)

@@ -1,6 +1,7 @@
 """Chuẩn bị bộ chia, snapshot checkpoint và protocol thí nghiệm."""
 
 import importlib.metadata
+import json
 import shutil
 from datetime import datetime, timezone
 import numpy as np
@@ -11,6 +12,7 @@ from ..data.splits import load_splits
 from ..files import sha256_file, write_json
 
 
+# Dat seed, luu ban sao checkpoint, doc cac tap du lieu va ghi thong tin thi nghiem.
 def prepare_training(args, output):
     torch.set_num_threads(args.threads)
     torch.manual_seed(args.seed)
@@ -67,5 +69,13 @@ def prepare_training(args, output):
         "limitations": "Existing internal test split, not an external clinical validation; no patient_id available.",
         "versions": {name: importlib.metadata.version(name) for name in ("torch", "torchvision", "timm", "scikit-learn", "numpy", "pandas", "gradio")},
     }
+    uploaded_source = args.splits.parent / "dataset.json"
+    if uploaded_source.is_file():
+        dataset = json.loads(uploaded_source.read_text(encoding="utf-8"))
+        protocol["dataset_source"] = dataset
+        protocol["extractor_provenance"] = "Previously learned frozen ViT checkpoint; newly fitted classifiers on user-supplied labeled images. Independence from the checkpoint pretraining data is not established."
+        protocol["limitations"] = (
+            "User-supplied labels; not an external clinical validation. Grouping: " + dataset["grouping"]
+        )
     write_json(output / "protocol.json", protocol)
     return frames, snapshot, checkpoint_hash, protocol
